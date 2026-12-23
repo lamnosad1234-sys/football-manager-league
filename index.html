@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.3 | Đội hình & Chiến thuật</title>
+<title>FML 0.4.1 | Match Engine</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -17,15 +17,17 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 .lineup{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}.line{display:flex;justify-content:space-evenly;gap:5px;min-height:56px;align-items:center}.slot{width:31%;max-width:105px;min-height:51px;background:#092c20d9;border:1px solid #8bc9a1;border-radius:9px;color:white;padding:5px 3px;text-align:center;font-size:11px}.slot b{display:block;font-size:12px}.slot small{color:#c7e8d0}.slot.selected{outline:3px solid var(--gold);background:#5b4820}
 .playerlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player{background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:left;color:var(--text);min-width:0}.player b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{color:var(--muted)}.player.chosen{border-color:var(--gold);background:#302b1c}
 .field{margin:12px 0}.field label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:700}.field input[type=range]{width:100%;accent-color:var(--green);padding:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2>div{min-width:0}.notice{padding:10px;border-radius:10px;background:#102c22;color:#bcebd0;font-size:13px}.hidden{display:none!important}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;background:#0e1921;border:1px solid var(--line);border-radius:13px;padding:16px 8px;margin-top:14px}.score{font-size:34px;font-weight:950;color:var(--green);white-space:nowrap}.teamname{font-size:13px;font-weight:800;overflow-wrap:anywhere}.matchstate{grid-column:1/-1;color:var(--muted);font-size:12px}.statsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.statbox{background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:11px}.statbox b{display:block;font-size:21px;color:var(--green)}.statbox small{color:var(--muted)}.summaryline{padding:9px 0;border-bottom:1px solid var(--line)}.summaryline:last-child{border:0}
 @media(max-width:390px){.playerlist{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.slot{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.3</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.4.1</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
 <button data-tab="players">Danh sách cầu thủ</button>
+<button data-tab="match">Trận đấu</button>
 </nav>
 <main>
 <section id="squad">
@@ -40,7 +42,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </section>
 <section id="tactics" class="hidden">
 <div class="card"><h2>Thiết lập chiến thuật</h2><div class="notice">Các thiết lập hiện được lưu trên thiết bị này. Engine trận đấu sẽ sử dụng chúng ở phiên bản 0.4.</div>
-<div class="field"><label for="style">Phong cách chơi</label><select id="style" style="width:100%"><option value="possession">Kiểm soát bóng</option><option value="counter">Phản công nhanh</option><option value=" gegen">Gegenpressing</option><option value="direct">Chơi trực diện</option><option value="balanced">Cân bằng</option></select></div>
+<div class="field"><label for="style">Phong cách chơi</label><select id="style" style="width:100%"><option value="possession">Kiểm soát bóng</option><option value="counter">Phản công nhanh</option><option value="gegen">Gegenpressing</option><option value="direct">Chơi trực diện</option><option value="balanced">Cân bằng</option></select></div>
 <div class="field"><label for="mentality">Tâm thế <span id="mentalityVal">Cân bằng</span></label><input id="mentality" type="range" min="1" max="5" value="3"></div>
 <div class="field"><label for="tempo">Nhịp độ <span id="tempoVal">Trung bình</span></label><input id="tempo" type="range" min="1" max="5" value="3"></div>
 <div class="field"><label for="press">Cường độ pressing <span id="pressVal">Trung bình</span></label><input id="press" type="range" min="1" max="5" value="3"></div>
@@ -54,6 +56,21 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </section>
 <section id="players" class="hidden">
 <div class="card"><h2>Đội hình mẫu</h2><div class="muted">Dữ liệu minh họa để phát triển gameplay. Đây chưa phải roster chính thức mùa 2026/27.</div><div id="allPlayers" class="playerlist" style="margin-top:10px"></div></div>
+</section>
+<section id="match" class="hidden">
+<div class="card">
+<h2>Trung tâm trận đấu</h2>
+<div class="notice">FML 0.4.1 · Mô phỏng chiến thuật ngoại tuyến. Đây là trận thử nghiệm với đối thủ mẫu, chưa phải phòng đấu trực tuyến.</div>
+<div class="grid2" style="margin-top:12px">
+<div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
+<div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
+</div>
+<div class="scoreboard"><div class="teamname" id="homeLabel">Đội của tôi</div><div class="score" id="score">- : -</div><div class="teamname" id="awayLabel">Đội khách</div><div class="matchstate" id="matchState">Chưa bắt đầu</div></div>
+<div class="row" style="margin-top:12px"><button class="primary" id="simulateMatch">Mô phỏng trận đấu</button><button class="secondary" id="resetMatch">Đặt lại</button></div>
+<p class="muted" id="matchNote" aria-live="polite">Lưu đội hình và chiến thuật trước khi mô phỏng để engine sử dụng thiết lập mới nhất.</p>
+</div>
+<div class="card"><h2>Thống kê trận đấu</h2><div id="matchStats" class="statsgrid"><div class="muted">Chưa có dữ liệu trận đấu.</div></div></div>
+<div class="card"><h2>Kết quả mô phỏng</h2><div id="matchSummary" class="muted">Kết quả và thống kê sẽ xuất hiện tại đây.</div></div>
 </section>
 </main>
 <script>
@@ -105,7 +122,7 @@ $("formation").value=formation;$("formation").onchange=e=>{formation=e.target.va
 $("autoFill").onclick=()=>{let pool=[...players].sort((a,b)=>b.ovr-a.ovr);let rows=slotKeys(formations[formation]);let used=new Set();rows.flat().forEach(s=>{let best=pool.find(p=>!used.has(p.id)&&positionFit(p.pos,s.pos));if(!best)best=pool.find(p=>!used.has(p.id));if(best){assignments[s.key]=best.id;used.add(best.id)}});localStorage.fmlLineup=JSON.stringify(assignments);renderPitch();renderSquadPlayers();renderBench();$("selectedHint").textContent="Đã tự xếp đội hình theo vị trí và chỉ số mẫu."};
 function positionFit(p,s){return p===s||p==="FB"&&(s==="LB"||s==="RB")||p==="WF"&&(s==="LW"||s==="RW")||p==="CB"&&s==="CB"||p==="CM"&&(s==="CM"||s==="DM"||s==="AM")||p==="DM"&&(s==="DM"||s==="CM")||p==="AM"&&(s==="AM"||s==="CM")||p==="ST"&&s==="ST"||p==="GK"&&s==="GK"||p==="RB"&&s==="RB"||p==="LB"&&s==="LB"||p==="RW"&&s==="RW"||p==="LW"&&s==="LW"}
 renderPitch();renderSquadPlayers();renderBench();renderAll();
-document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");["squad","tactics","players"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))});
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");["squad","tactics","players","match"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))});
 const labels={mentality:["Rất phòng ngự","Phòng ngự","Cân bằng","Tấn công","Rất tấn công"],tempo:["Rất chậm","Chậm","Trung bình","Nhanh","Rất nhanh"],press:["Rất thấp","Thấp","Trung bình","Cao","Rất cao"],width:["Rất hẹp","Hẹp","Tiêu chuẩn","Rộng","Rất rộng"]};
 function updateLabels(){Object.keys(labels).forEach(id=>$(id+"Val").textContent=labels[id][Number($(id).value)-1])}
 ["mentality","tempo","press","width"].forEach(id=>$(id).oninput=updateLabels);
@@ -114,6 +131,66 @@ function loadTactics(){let t=JSON.parse(localStorage.fmlTactics||"null");if(t)ta
 loadTactics();
 $("saveTactics").onclick=()=>{let t={};tacticIds.forEach(id=>t[id]=$(id).value);localStorage.fmlTactics=JSON.stringify(t);$("saveStatus").textContent="Đã lưu chiến thuật trên thiết bị này."};
 $("resetTactics").onclick=()=>{localStorage.removeItem("fmlTactics");tacticIds.forEach(id=>{let el=$(id);el.value=el.type==="range"?3:el.options[0].value});updateLabels();$("saveStatus").textContent="Đã đặt lại thiết lập mặc định. Nhấn Lưu chiến thuật để lưu."};
+
+// FML 0.4.1 - Match Engine prototype
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function getSavedTactics(){let t={};tacticIds.forEach(id=>t[id]=$(id).value);return t}
+function getLineupPower(){
+ const rows=slotKeys(formations[formation]);let starters=[];
+ rows.flat().forEach(s=>{const p=players.find(x=>x.id===assignments[s.key]);if(p)starters.push({...p,slot:s.pos})});
+ const average=starters.length?starters.reduce((a,p)=>a+p.ovr,0)/starters.length:12;
+ const attack=starters.filter(p=>["LW","RW","ST","AM","WF"].includes(p.slot)).reduce((a,p)=>a+p.ovr,0)/Math.max(1,starters.filter(p=>["LW","RW","ST","AM","WF"].includes(p.slot)).length);
+ const midfield=starters.filter(p=>["CM","DM","AM","LM","RM"].includes(p.slot)).reduce((a,p)=>a+p.ovr,0)/Math.max(1,starters.filter(p=>["CM","DM","AM","LM","RM"].includes(p.slot)).length);
+ const defence=starters.filter(p=>["LB","RB","CB"].includes(p.slot)).reduce((a,p)=>a+p.ovr,0)/Math.max(1,starters.filter(p=>["LB","RB","CB"].includes(p.slot)).length);
+ return {average,attack,midfield,defence,starters};
+}
+function tacticModifiers(t){
+ const val=id=>Number(t[id]||3);let attack=0,defence=0,control=0,risk=0;
+ const style=t.style||"balanced";
+ if(style==="possession"){control+=5;attack+=1;risk-=1}
+ if(style==="counter"){attack+=3;defence+=1;control-=4}
+ if(style===" gegen"){attack+=2;defence+=2;risk+=2}
+ if(style==="direct"){attack+=3;control-=2;risk+=1}
+ if(style==="balanced")control+=1;
+ attack+=(val("mentality")-3)*2.2+(val("tempo")-3)*.65;
+ defence+=(3-val("mentality"))*1.15+(val("press")-3)*.8;
+ control+=(val("width")-3)*.35;
+ if(t.defline==="high"){defence-=1.2;risk+=1.3}
+ if(t.defline==="low"){defence+=1.1;attack-=.7}
+ if(t.build==="short")control+=2.2;
+ if(t.build==="long"){attack+=1.5;control-=1.7}
+ return {attack,defence,control,risk,press:val("press")};
+}
+function simulateFootballMatch(){
+ const home=getLineupPower(),away={average:home.average,attack:home.attack,midfield:home.midfield,defence:home.defence,starters:home.starters};
+ // The prototype opponent is a balanced reference side, not a real club roster.
+ away.average=clamp(home.average+(Math.random()*2.4-1.2),10,19);
+ away.attack=clamp(home.attack+(Math.random()*3-1.5),9,20);
+ away.midfield=clamp(home.midfield+(Math.random()*3-1.5),9,20);
+ away.defence=clamp(home.defence+(Math.random()*3-1.5),9,20);
+ const ht=tacticModifiers(getSavedTactics());
+ const at={attack:1.2,defence:1.1,control:1.5,risk:0,press:3};
+ let hs=0,as=0,hot=0,aot=0,hshots=0,ashots=0,hpasses=0,apasses=0,hfouls=0,afouls=0;
+ let homePoss=50+((home.midfield-away.midfield)*1.5)+ht.control-at.control;
+ homePoss=clamp(homePoss,30,70);
+ for(let minute=1;minute<=90;minute++){
+  const homeHasBall=Math.random()<homePoss/100;
+  if(homeHasBall){hpasses+=Math.floor(4+Math.random()*5);if(Math.random()<(0.018+(home.attack-away.defence)*.0015+ht.attack*.001)){hshots++;if(Math.random()<clamp(.28+(home.attack-away.defence)*.025+ht.risk*.015,.12,.72)){hot++;if(Math.random()<clamp(.10+(home.attack-away.defence)*.018+ht.attack*.012,.03,.48))hs++}}if(Math.random()<.025)hfouls++}
+  else{apasses+=Math.floor(4+Math.random()*5);if(Math.random()<(0.018+(away.attack-home.defence)*.0015+at.attack*.001)){ashots++;if(Math.random()<clamp(.28+(away.attack-home.defence)*.025,.12,.72)){aot++;if(Math.random()<clamp(.10+(away.attack-home.defence)*.018,.03,.48))as++}}if(Math.random()<.025)afouls++}
+ }
+ return {hs,as,homePoss:Math.round(homePoss),awayPoss:100-Math.round(homePoss),hshots,ashots,hot,aot,hpasses,apasses,hfouls,afouls,home,away,ht};
+}
+function renderMatchResult(r){
+ const hn=$("homeName").value.trim()||"Đội của bạn",an=$("awayName").value.trim()||"Đội khách";
+ $("homeLabel").textContent=hn;$("awayLabel").textContent=an;$("score").textContent=`${r.hs} : ${r.as}`;$("matchState").textContent="Kết thúc · 90 phút";
+ const items=[["Kiểm soát bóng",`${r.homePoss}%`,`${r.awayPoss}%`],["Cú sút",r.hshots,r.ashots],["Sút trúng đích",r.hot,r.aot],["Đường chuyền",r.hpasses,r.apasses],["Phạm lỗi",r.hfouls,r.afouls]];
+ $("matchStats").innerHTML=items.map(x=>`<div class="statbox"><small>${x[0]}</small><div class="row"><b>${x[1]}</b><b>${x[2]}</b></div><small>${hn} · ${an}</small></div>`).join("");
+ let verdict=r.hs>r.as?`${hn} giành chiến thắng.`:r.hs<r.as?`${an} giành chiến thắng.`:"Hai đội hòa nhau.";
+ $("matchSummary").innerHTML=`<div class="summaryline"><b>${verdict}</b></div><div class="summaryline">Sức mạnh đội hình của bạn: ${r.home.average.toFixed(1)}/20.</div><div class="summaryline">Chỉ số tấn công / tuyến giữa / phòng ngự: ${r.home.attack.toFixed(1)} / ${r.home.midfield.toFixed(1)} / ${r.home.defence.toFixed(1)}.</div><div class="summaryline">Tác động chiến thuật: tấn công ${r.ht.attack.toFixed(1)}, phòng ngự ${r.ht.defence.toFixed(1)}, kiểm soát ${r.ht.control.toFixed(1)}.</div><div class="summaryline muted">Đối thủ hiện dùng đội hình tham chiếu được tạo tự động. Kết quả có yếu tố ngẫu nhiên và chỉ phục vụ kiểm thử engine, chưa đại diện cho cân bằng thi đấu cuối cùng.</div>`;
+}
+$("simulateMatch").onclick=()=>{const r=simulateFootballMatch();renderMatchResult(r);$("matchNote").textContent="Đã mô phỏng xong. Thay đổi đội hình hoặc chiến thuật rồi chạy lại để so sánh."};
+$("resetMatch").onclick=()=>{$("score").textContent="- : -";$("matchState").textContent="Chưa bắt đầu";$("matchStats").innerHTML='<div class="muted">Chưa có dữ liệu trận đấu.</div>';$ ("matchSummary").textContent="Kết quả và thống kê sẽ xuất hiện tại đây.";$("matchNote").textContent="Lưu đội hình và chiến thuật trước khi mô phỏng để engine sử dụng thiết lập mới nhất."};
+
 </script>
 </body>
 </html>
