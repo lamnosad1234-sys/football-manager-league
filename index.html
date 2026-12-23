@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>FML 0.7.0 | Team Shape & Movement</title>
+<title>FML 1.0.0 | Team Shape & Movement</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -38,6 +38,9 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 .live-match{border:1px solid #37624f;background:#10251e;border-radius:14px;padding:13px;margin-top:12px}
 .live-match .scoreboard{margin-top:8px;background:#0b171f}
 .live-match .score{font-size:40px}
+.live-pitch-wrap{margin-top:12px;background:#0b171f;border:1px solid var(--line);border-radius:12px;padding:9px}
+.live-pitch{display:block;width:100%;height:auto;aspect-ratio:1.5;background:#17613f;border:1px solid #cde8d5;border-radius:8px}
+.live-pitch-note{font-size:11px;color:var(--muted);margin:6px 0 0}
 .live-clock{font-size:34px;font-weight:950;color:var(--green);font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
 .live-phase{text-align:center;color:var(--muted);font-size:13px;font-weight:800}
 .event-feed{display:flex;flex-direction:column;gap:7px;margin-top:12px;max-height:300px;overflow:auto}
@@ -54,7 +57,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.7.5</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 1.0.0</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -97,7 +100,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.7.0 · Hai HLV cùng thi đấu trong trận online 9 phút.</div>
+<div class="notice">FML 1.0.0 · Hai HLV cùng thi đấu trong trận online 9 phút.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -168,6 +171,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
     <div class="row"><h2 style="margin:0">Trận đấu trực tuyến</h2><span id="liveMatchStatus" class="version">Đang thi đấu</span></div>
     <div class="scoreboard"><div class="teamname" id="liveHomeName">Đội nhà</div><div class="score" id="liveScore">0 : 0</div><div class="teamname" id="liveAwayName">Đội khách</div><div class="matchstate" id="liveMatchPhase">Hiệp 1</div></div>
     <div id="liveClock" class="live-clock">00'</div>
+    <div class="live-pitch-wrap"><div class="row"><b>Sơ đồ trận đấu 2D</b><span class="muted" id="livePitchZone">Khu vực giữa sân</span></div><svg id="liveTacticalPitch" class="live-pitch" viewBox="0 0 600 400" role="img" aria-label="Sơ đồ chiến thuật minh họa hai đội"><rect width="600" height="400" fill="#17613f"/><rect x="8" y="8" width="584" height="384" fill="none" stroke="#d5efdc" stroke-width="2"/><line x1="300" y1="8" x2="300" y2="392" stroke="#d5efdc"/><circle cx="300" cy="200" r="52" fill="none" stroke="#d5efdc"/><rect x="8" y="125" width="70" height="150" fill="none" stroke="#d5efdc"/><rect x="522" y="125" width="70" height="150" fill="none" stroke="#d5efdc"/><g id="liveAwayShape"></g><g id="liveHomeShape"></g><circle id="livePitchBall" cx="300" cy="200" r="7" fill="#fff" stroke="#17212a" stroke-width="2"/></svg><p class="live-pitch-note">Sơ đồ vị trí minh họa theo cấu trúc đội hình và chỉ dẫn chiến thuật; không phải dữ liệu tracking tọa độ thực của từng cầu thủ.</p></div>
     <div id="disconnectNotice" class="disconnect-alert hidden" aria-live="polite"></div>
     <div id="liveMatchResult" class="notice hidden" style="margin-top:10px"></div>
     <h3 style="margin-top:14px">Thống kê trận đấu</h3>
@@ -196,7 +200,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
   </div>
 </div>
 <div class="card" id="onlineRulesCard">
-  <h2>Phòng online · FML 0.7.0</h2>
+  <h2>Phòng online · FML 1.0.0</h2>
   <ul class="muted" style="padding-left:20px;margin-bottom:0">
     <li>Tối đa 2 HLV, do máy chủ kiểm soát.</li>
     <li>Trong trận, heartbeat máy chủ giám sát kết nối; quá thời gian khôi phục 30 giây sẽ xử thua.</li>
@@ -441,7 +445,7 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
   try{const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");if(p){$("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||"";$("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||"";}}catch(e){}
   const msg=s=>{$("roomMessage").textContent=s}; const setupMsg=s=>{$("setupMessage").textContent=s}; const setStatus=s=>{$("connectionState").textContent=s};
   function profile(){const coach=$("coachName").value.trim(),club=$("clubName").value.trim();try{localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}))}catch(e){}return {p_coach:coach,p_club:club}}
-  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có các hàm mới nhất của FML. Hãy kiểm tra và chạy migration SQL FML 0.7.5 theo README.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
+  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có các hàm mới nhất của FML. Hãy kiểm tra và chạy migration SQL FML 1.0.0 theo README FML 1.0.0.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
   function getClient(){if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return client}
   async function session(){const {data,error}=await getClient().auth.getSession();if(error)throw error;return data.session}
   async function rpc(name,args){if(!await session()){const {error}=await client.auth.signInAnonymously();if(error)throw error}const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
@@ -504,11 +508,35 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     }catch(_){return text}
   }
 
+  function renderLiveTacticalPitch(state){
+    const home=$('liveHomeShape'),away=$('liveAwayShape'),ball=$('livePitchBall'),zone=$('livePitchZone');
+    if(!home||!away||!ball)return;
+    home.innerHTML='';away.innerHTML='';
+    const xs=[55,145,245,355,455,545];
+    const lanes=[70,135,200,265,330];
+    const draw=(group,side,flip,shape)=>{
+      const t=(state.tactical_effects||{})[side]||{};
+      const compact=t.midfield==='compact',wide=t.fullback==='overlap',invert=t.fullback==='invert';
+      const pts=flip?[[545,200],[455,70],[455,330],[370,125],[370,275],[300,70],[300,200],[300,330],[200,125],[200,275],[115,200]]:
+        [[55,200],[145,70],[145,330],[230,125],[230,275],[300,70],[300,200],[300,330],[400,125],[400,275],[485,200]];
+      pts.forEach((p,i)=>{let x=p[0],y=p[1];if(compact&&i>=5&&i<=7)y=200+(y-200)*.72;if(wide&&(i===1||i===2||i===8||i===9))y=i%2?48:352;if(invert&&(i===1||i===2||i===8||i===9))x=flip?x-22:x+22;
+        const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',i===0?11:9);c.setAttribute('fill',side==='home'?'#e8f2ff':'#f7c65b');c.setAttribute('stroke','#10202a');c.setAttribute('stroke-width','2');group.appendChild(c);
+      });
+    };
+    draw(away,'away',true);draw(home,'home',false);
+    const events=Array.isArray(state.events)?state.events:[],last=events[events.length-1],side=last?.side;
+    const x=side==='home'?405:side==='away'?195:300;
+    const y=last?.type==='corner'?45:last?.type==='free_kick'?115:200;
+    ball.setAttribute('cx',x);ball.setAttribute('cy',y);
+    zone.textContent=last?(side==='home'?'Đội nhà đang lên bóng':side==='away'?'Đội khách đang lên bóng':'Khu vực giữa sân'):'Khu vực giữa sân';
+  }
+
   function renderLiveMatch(){
     const panel=$('liveMatchPanel'),placeholder=$('liveMatchPlaceholder'),m=room&&room.match;
     placeholder.classList.add('hidden');
     if(!m){panel.classList.add('hidden');return}
     const state=m.state||{},phase=m.phase||state.phase||'created';
+    renderLiveTacticalPitch(state);
     const visible=['live_first_half','halftime','live_second_half','finished','forfeit'].includes(phase);
     panel.classList.toggle('hidden',!visible);
     if(!visible){renderSubstitutionPanel();return}
@@ -551,10 +579,10 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     const totalPoss=(Number(statsHome.possession_ticks)||0)+(Number(statsAway.possession_ticks)||0);
     const homePoss=totalPoss?Math.round((Number(statsHome.possession_ticks)||0)*100/totalPoss):50;
     const awayPoss=100-homePoss;
-    const statRows=[['Kiểm soát bóng',homePoss+'% : '+awayPoss+'%'],['Cú sút',(statsHome.shots||0)+' : '+(statsAway.shots||0)],['Sút trúng đích',(statsHome.shots_on_target||0)+' : '+(statsAway.shots_on_target||0)],['Chuyền bóng',(statsHome.passes_completed||0)+' : '+(statsAway.passes_completed||0)],['Tắc bóng',(statsHome.tackles||0)+' : '+(statsAway.tackles||0)],['Phạt góc',(statsHome.corners||0)+' : '+(statsAway.corners||0)],['Phạm lỗi',(statsHome.fouls||0)+' : '+(statsAway.fouls||0)],['Thẻ vàng',(statsHome.yellow_cards||0)+' : '+(statsAway.yellow_cards||0)]];
+    const statRows=[['Kiểm soát bóng',homePoss+'% : '+awayPoss+'%'],['Cú sút',(statsHome.shots||0)+' : '+(statsAway.shots||0)],['Sút trúng đích',(statsHome.shots_on_target||0)+' : '+(statsAway.shots_on_target||0)],['Chuyền bóng',(statsHome.passes_completed||0)+' : '+(statsAway.passes_completed||0)],['Tắc bóng',(statsHome.tackles||0)+' : '+(statsAway.tackles||0)],['Phạt góc',(statsHome.corners||0)+' : '+(statsAway.corners||0)],['Phạm lỗi',(statsHome.fouls||0)+' : '+(statsAway.fouls||0)],['Thẻ vàng',(statsHome.yellow_cards||0)+' : '+(statsAway.yellow_cards||0)],['Cứu thua',(statsHome.saves||0)+' : '+(statsAway.saves||0)],['Việt vị',(statsHome.offsides||0)+' : '+(statsAway.offsides||0)],['Đá phạt trực tiếp',(statsHome.free_kicks||0)+' : '+(statsAway.free_kicks||0)],['Chặn cú sút',(statsHome.blocked_shots||0)+' : '+(statsAway.blocked_shots||0)]];
     $('liveOnlineMatchStats').innerHTML='';statRows.forEach(([label,value])=>{const d=document.createElement('div');d.className='statbox';const small=document.createElement('small');small.textContent=label;const b=document.createElement('b');b.textContent=value;d.append(small,b);$('liveOnlineMatchStats').appendChild(d)});
-    const playerStats=state.player_stats||{};const leaders=Object.entries(playerStats).map(([key,st])=>{const cut=key.indexOf('_');const side=key.slice(0,cut);const id=Number(key.slice(cut+1));const player=players.find(p=>p.id===id);return {side,player,st,score:(Number(st.goals||0)*5)+Number(st.shots||0)+Number(st.passes||0)*0.08+Number(st.tackles||0)*0.12}}).filter(x=>x.player).sort((a,b)=>b.score-a.score).slice(0,5);
-    const leaderBox=$('livePlayerStats');leaderBox.innerHTML='';if(!leaders.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có thống kê cầu thủ.';leaderBox.appendChild(empty)}else leaders.forEach(x=>{const d=document.createElement('div');d.className='event-item';const name=document.createElement('span');name.textContent=repairVietnameseText(x.player.name)+' · '+(x.side==='home'?'Đội nhà':'Đội khách');const detail=document.createElement('span');detail.textContent=(x.st.goals||0)+' bàn · '+(x.st.shots||0)+' sút · '+(x.st.passes||0)+' chuyền · '+(x.st.tackles||0)+' tắc bóng';d.append(name,detail);leaderBox.appendChild(d)});
+    const playerStats=state.player_stats||{};const leaders=Object.entries(playerStats).map(([key,st])=>{const cut=key.indexOf('_');const side=key.slice(0,cut);const id=Number(key.slice(cut+1));const player=players.find(p=>p.id===id);return {side,player,st,score:(Number(st.goals||0)*5)+Number(st.shots||0)+Number(st.passes||0)*0.08+Number(st.tackles||0)*0.12+Number(st.saves||0)*0.9+Number(st.blocks||0)*0.5}}).filter(x=>x.player).sort((a,b)=>b.score-a.score).slice(0,5);
+    const leaderBox=$('livePlayerStats');leaderBox.innerHTML='';if(!leaders.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có thống kê cầu thủ.';leaderBox.appendChild(empty)}else leaders.forEach(x=>{const d=document.createElement('div');d.className='event-item';const name=document.createElement('span');name.textContent=repairVietnameseText(x.player.name)+' · '+(x.side==='home'?'Đội nhà':'Đội khách');const detail=document.createElement('span');detail.textContent=(x.st.goals||0)+' bàn · '+(x.st.shots||0)+' sút · '+(x.st.passes||0)+' chuyền · '+(x.st.tackles||0)+' tắc bóng · '+(x.st.saves||0)+' cứu thua · '+(x.st.blocks||0)+' chặn bóng';d.append(name,detail);leaderBox.appendChild(d)});
     const feed=$('liveEventFeed');feed.innerHTML='';
     const events=Array.isArray(state.events)?state.events.slice(-18).reverse():[];
     if(!events.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có tình huống đáng chú ý.';feed.appendChild(empty)}
