@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101820">
 <title>FML 0.5.5 | Online Tactics</title>
 <style>
@@ -36,13 +36,15 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 
 .confirmation{border:1px solid #37624f;background:#10251e;border-radius:14px;padding:13px;margin-top:12px}
 .confirm-clock{font-size:30px;font-weight:950;color:var(--green);font-variant-numeric:tabular-nums}
-.role-list{display:grid;grid-template-columns:1fr;gap:8px}.role-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,1fr);gap:8px;align-items:center;background:#0e1921;border:1px solid var(--line);border-radius:9px;padding:8px}.role-row strong{font-size:13px}.confirm-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.confirmation h3{font-size:18px;line-height:1.3;font-weight:850;color:#eaf5f0;margin:18px 0 10px}.confirmation .role-list{display:grid;grid-template-columns:1fr;gap:9px}.confirmation .role-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,1fr);gap:10px;align-items:center;background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:10px}.confirmation .role-row strong{font-size:15px;line-height:1.35}.confirmation #confirmationDuties>div{min-width:0;background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:10px}.confirmation #confirmationDuties label{font-size:15px;font-weight:800;color:#eaf5f0}.confirmation #confirmationRoles select,.confirmation #confirmationDuties select,.confirmation #confirmFormation{width:100%;min-height:46px;padding:10px 12px;font-size:16px;line-height:1.3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.confirmation select:disabled{opacity:.68}.confirm-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:560px){.confirmation .role-row{grid-template-columns:1fr;gap:7px}.confirmation #confirmationDuties{grid-template-columns:1fr}.confirmation #confirmationRoles select,.confirmation #confirmationDuties select,.confirmation #confirmFormation{font-size:16px;min-height:48px}}
+@media(hover:hover) and (pointer:fine){.confirmation select{cursor:pointer}.confirmation .role-row:hover,.confirmation #confirmationDuties>div:hover{border-color:#4c8068}}
 
 @media(max-width:390px){.playerlist{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.slot{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.5</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.5a</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -400,8 +402,15 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     const snap=state[side+"_final_setup"]||{};if(confirmationLoadedFor!==m.id){confirmationLoadedFor=m.id;confirmationFormation=snap.formation||mySetup()?.formation||formation;confirmationRoles={...(snap.roles||{})};confirmationDuties={captain:null,penalty:null,free_kick:null,corner_left:null,corner_right:null,wall:null,...(snap.duties||{})};}
     $("confirmFormation").value=confirmationFormation;
     const assigned=confirmationPlayers();const validIds=new Set(assigned.map(x=>String(x.player.id)));Object.keys(confirmationRoles).forEach(id=>{if(!validIds.has(id))delete confirmationRoles[id]});
-    const list=$("confirmationRoles");list.innerHTML="";assigned.forEach(({player:p,slotPos})=>{const row=document.createElement("div");row.className="role-row";const name=document.createElement("strong");name.textContent=p.name+" · "+slotPos;const sel=document.createElement("select");const options=roleCatalog[slotPos]||roleCatalog[p.pos]||["Balanced Role"];options.forEach(r=>{const o=document.createElement("option");o.value=r;o.textContent=r;sel.appendChild(o)});if(!options.includes(confirmationRoles[String(p.id)]))confirmationRoles[String(p.id)]=options[0];sel.value=confirmationRoles[String(p.id)];sel.onchange=()=>confirmationRoles[String(p.id)]=sel.value;sel.disabled=ready;row.append(name,sel);list.appendChild(row)});
-    const duties=$("confirmationDuties");duties.innerHTML="";Object.entries(dutyLabels).forEach(([key,label])=>{const wrap=document.createElement("div");const l=document.createElement("label");l.textContent=label;l.style.display="block";l.style.marginBottom="5px";const sel=document.createElement("select");sel.style.width="100%";const none=document.createElement("option");none.value="";none.textContent="Chưa phân công";sel.appendChild(none);assigned.forEach(({player:p})=>{const o=document.createElement("option");o.value=String(p.id);o.textContent=p.name;sel.appendChild(o)});if(confirmationDuties[key]&&!validIds.has(String(confirmationDuties[key])))confirmationDuties[key]=null;sel.value=confirmationDuties[key]||"";sel.onchange=()=>confirmationDuties[key]=sel.value||null;sel.disabled=ready;wrap.append(l,sel);duties.appendChild(wrap)});
+    // Rebuild native selects only when their actual structure changes. The old implementation
+    // rebuilt them on every 250ms clock tick and every poll, closing open menus on iOS/Android/PC.
+    const structureKey=JSON.stringify({match:m.id,side,phase,ready,formation:confirmationFormation,players:assigned.map(x=>[x.player.id,x.player.name,x.slotPos]),duties:Object.keys(dutyLabels)});
+    const controls=$("confirmationRoles");
+    if(controls.dataset.structureKey!==structureKey){
+      controls.dataset.structureKey=structureKey;controls.innerHTML="";
+      assigned.forEach(({player:p,slotPos})=>{const row=document.createElement("div");row.className="role-row";const name=document.createElement("strong");name.textContent=p.name+" · "+slotPos;const sel=document.createElement("select");sel.setAttribute("aria-label","Vai trò của "+p.name);const options=roleCatalog[slotPos]||roleCatalog[p.pos]||["Balanced Role"];options.forEach(r=>{const o=document.createElement("option");o.value=r;o.textContent=r;sel.appendChild(o)});if(!options.includes(confirmationRoles[String(p.id)]))confirmationRoles[String(p.id)]=options[0];sel.value=confirmationRoles[String(p.id)];sel.addEventListener("change",()=>{confirmationRoles[String(p.id)]=sel.value});sel.disabled=ready;row.append(name,sel);controls.appendChild(row)});
+      const duties=$("confirmationDuties");duties.innerHTML="";Object.entries(dutyLabels).forEach(([key,label])=>{const wrap=document.createElement("div");const l=document.createElement("label");l.textContent=label;l.style.display="block";l.style.marginBottom="7px";const sel=document.createElement("select");sel.setAttribute("aria-label",label);const none=document.createElement("option");none.value="";none.textContent="Chưa phân công";sel.appendChild(none);assigned.forEach(({player:p})=>{const o=document.createElement("option");o.value=String(p.id);o.textContent=p.name;sel.appendChild(o)});if(confirmationDuties[key]&&!validIds.has(String(confirmationDuties[key])))confirmationDuties[key]=null;sel.value=confirmationDuties[key]||"";sel.addEventListener("change",()=>{confirmationDuties[key]=sel.value||null});sel.disabled=ready;wrap.append(l,sel);duties.appendChild(wrap)});
+    }
     $("confirmFormation").disabled=ready;$("saveConfirmation").disabled=ready||remain<=0;$("confirmReady").disabled=remain<=0;$("confirmReady").textContent=ready?"Hủy sẵn sàng":"Sẵn sàng vào trận";
   }
   function render(){const members=(room&&room.members)||[],self=me(),mine=mySetup(),other=otherSetup();const label=(side,empty)=>{const m=members.find(x=>x.side===side);if(!m)return empty;const away=!m.me&&online&&!online[m.uid]?" (đang vắng)":"";return `${m.coach||"HLV chưa đặt tên"} · ${m.club||"CLB chưa đặt tên"}${m.ready?" ✓":""}${m.me?" (bạn)":""}${away}`};
