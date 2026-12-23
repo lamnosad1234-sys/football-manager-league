@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.5.2 | Online Lobby</title>
+<title>FML 0.5.3 | Match Preparation</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -37,7 +37,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.2</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.3</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -76,7 +76,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.5.2 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
+<div class="notice">FML 0.5.3 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Tính năng online hiện hỗ trợ chuẩn bị đội hình và tạo phiên trận chung.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -121,13 +121,30 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
   <p class="muted" id="roomMessage" aria-live="polite">Tạo phòng mới, hoặc nhập mã để vào phòng.</p>
   <p class="muted">Máy chủ: <span id="connectionState">Chưa kết nối</span></p>
 </div>
+<div class="card" id="onlineSetupCard">
+  <h2>Chuẩn bị trận đấu</h2>
+  <p class="muted">Lưu đội hình và chiến thuật hiện tại lên phòng. Khi bấm Sẵn sàng, snapshot được khóa cho đến khi bạn hủy Ready.</p>
+  <div class="row">
+    <button class="secondary" id="saveOnlineSetup" disabled>Lưu đội hình & chiến thuật</button>
+    <button class="primary" id="startOnlineMatch" disabled>Bắt đầu trận (host)</button>
+  </div>
+  <p class="muted" id="setupMessage" aria-live="polite">Tạo hoặc tham gia phòng để chuẩn bị.</p>
+  <div class="grid2" style="margin-top:8px">
+    <div class="statbox"><small>Đội hình của bạn</small><b id="mySetupLabel" style="font-size:15px">Chưa lưu</b><small id="mySetupDetail">Chưa có snapshot</small></div>
+    <div class="statbox"><small>Đội hình đối thủ</small><b id="opponentSetupLabel" style="font-size:15px">Chưa lưu</b><small id="opponentSetupDetail">Đang chờ đối thủ</small></div>
+  </div>
+  <div id="onlineMatchState" class="notice" style="margin-top:10px">Trận đấu chưa được tạo.</div>
+</div>
 <div class="card">
-  <h2>Phạm vi bản 0.5.2</h2>
+  <h2>Phòng online · FML 0.5.3</h2>
   <ul class="muted" style="padding-left:20px;margin-bottom:0">
     <li>Tối đa 2 HLV, do máy chủ kiểm soát.</li>
     <li>Tải lại trang hoặc khóa màn hình vẫn giữ chỗ trong 10 phút.</li>
     <li>Chủ phòng rời thì phòng đóng; khách rời thì trống chỗ.</li>
-    <li>Chưa đồng bộ đội hình, chiến thuật hoặc diễn biến trận đấu.</li>
+    <li>Đồng bộ snapshot đội hình và chiến thuật của hai HLV.</li>
+    <li>Ready khóa chỉnh sửa; chỉ chủ phòng được bắt đầu khi cả hai đã sẵn sàng.</li>
+    <li>Rời phòng trước khi engine online chạy sẽ hủy phiên chuẩn bị.</li>
+    <li>Đã tạo phiên trận chung, nhưng mô phỏng trực tiếp sẽ phát triển ở giai đoạn sau.</li>
   </ul>
 </div>
 </section>
@@ -168,23 +185,31 @@ let formation=localStorage.fmlFormation||"4-3-3";
 let assignments=JSON.parse(localStorage.fmlLineup||"null")||{...defaultSlots};
 let selectedSlot=null;
 const $=id=>document.getElementById(id);
+function editorLocked(){return window.fmlOnlineLocked===true}
+window.syncEditorLock=syncEditorLock;
+function syncEditorLock(){
+ const locked=editorLocked();
+ ["formation","autoFill","saveTactics","resetTactics"].forEach(id=>{if($(id))$(id).disabled=locked});
+ document.querySelectorAll("#tactics input,#tactics select").forEach(el=>el.disabled=locked);
+ document.querySelectorAll("#squad .slot,#squad .player").forEach(el=>el.disabled=locked);
+}
 function slotKeys(rows){let counts={};return rows.map(row=>row.map(pos=>{counts[pos]=(counts[pos]||0)+1;return {pos,key:counts[pos]===1?pos:pos+counts[pos]}}))}
 // Mỗi cầu thủ chỉ chiếm một vị trí trong sơ đồ đang dùng
 function currentLineup(){const used=new Set(),out={};slotKeys(formations[formation]).flat().forEach(s=>{const id=assignments[s.key];if(id&&!used.has(id)){used.add(id);out[s.key]=id}});return out}
 function placePlayer(id,slot){const keys=slotKeys(formations[formation]).flat().map(s=>s.key),now=currentLineup(),from=keys.find(k=>k!==slot&&now[k]===id),old=now[slot];keys.forEach(k=>{if(now[k]===undefined)delete assignments[k]});if(from){if(old)assignments[from]=old;else delete assignments[from]}assignments[slot]=id}
 function renderPitch(){
  const rows=slotKeys(formations[formation]);$("pitchLines").innerHTML="";
- rows.forEach(row=>{let line=document.createElement("div");line.className="line";row.forEach(s=>{let p=players.find(x=>x.id===currentLineup()[s.key]);let b=document.createElement("button");b.className="slot"+(selectedSlot===s.key?" selected":"");b.innerHTML=`<small>${s.pos}</small><b>${p?p.name:"Chưa xếp"}</b>`;b.onclick=()=>{selectedSlot=s.key;$("selectedHint").textContent="Đang chọn vị trí: "+s.pos;renderPitch();renderSquadPlayers()};line.appendChild(b)});$("pitchLines").appendChild(line)});
+ rows.forEach(row=>{let line=document.createElement("div");line.className="line";row.forEach(s=>{let p=players.find(x=>x.id===currentLineup()[s.key]);let b=document.createElement("button");b.className="slot"+(selectedSlot===s.key?" selected":"");b.innerHTML=`<small>${s.pos}</small><b>${p?p.name:"Chưa xếp"}</b>`;b.disabled=editorLocked();b.onclick=()=>{if(editorLocked())return;selectedSlot=s.key;$("selectedHint").textContent="Đang chọn vị trí: "+s.pos;renderPitch();renderSquadPlayers()};line.appendChild(b)});$("pitchLines").appendChild(line)});
 }
 function renderSquadPlayers(){
- $("squadPlayers").innerHTML="";players.forEach(p=>{let b=document.createElement("button");b.className="player"+(Object.values(currentLineup()).includes(p.id)?" chosen":"");b.innerHTML=`<b>${p.name}</b><small>${p.pos} · Chỉ số ${p.ovr} · ${p.role}</small>`;b.onclick=()=>{if(!selectedSlot){$("selectedHint").textContent="Hãy chạm một vị trí trên sân trước.";return}placePlayer(p.id,selectedSlot);localStorage.fmlLineup=JSON.stringify(assignments);selectedSlot=null;$("selectedHint").textContent="Đã cập nhật đội hình.";renderPitch();renderSquadPlayers();renderBench()};$("squadPlayers").appendChild(b)});
+ $("squadPlayers").innerHTML="";players.forEach(p=>{let b=document.createElement("button");b.className="player"+(Object.values(currentLineup()).includes(p.id)?" chosen":"");b.innerHTML=`<b>${p.name}</b><small>${p.pos} · Chỉ số ${p.ovr} · ${p.role}</small>`;b.disabled=editorLocked();b.onclick=()=>{if(editorLocked())return;if(!selectedSlot){$("selectedHint").textContent="Hãy chạm một vị trí trên sân trước.";return}placePlayer(p.id,selectedSlot);localStorage.fmlLineup=JSON.stringify(assignments);selectedSlot=null;$("selectedHint").textContent="Đã cập nhật đội hình.";renderPitch();renderSquadPlayers();renderBench();syncEditorLock()};$("squadPlayers").appendChild(b)});
 }
 function renderBench(){let used=Object.values(currentLineup());$("bench").innerHTML="";players.filter(p=>!used.includes(p.id)).slice(0,9).forEach(p=>{let d=document.createElement("div");d.className="player";d.innerHTML=`<b>${p.name}</b><small>${p.pos} · ${p.ovr}</small>`;$("bench").appendChild(d)})}
 function renderAll(){ $("allPlayers").innerHTML="";players.forEach(p=>{let d=document.createElement("div");d.className="player";d.innerHTML=`<b>${p.name}</b><small>${p.pos} · ${p.ovr}/20 · ${p.role}</small>`;$("allPlayers").appendChild(d)})}
-$("formation").value=formation;$("formation").onchange=e=>{formation=e.target.value;localStorage.fmlFormation=formation;selectedSlot=null;renderPitch();renderSquadPlayers();renderBench()};
-$("autoFill").onclick=()=>{let pool=[...players].sort((a,b)=>b.ovr-a.ovr);let rows=slotKeys(formations[formation]);let used=new Set();rows.flat().forEach(s=>{let best=pool.find(p=>!used.has(p.id)&&positionFit(p.pos,s.pos));if(!best)best=pool.find(p=>!used.has(p.id));if(best){assignments[s.key]=best.id;used.add(best.id)}});localStorage.fmlLineup=JSON.stringify(assignments);renderPitch();renderSquadPlayers();renderBench();$("selectedHint").textContent="Đã tự xếp đội hình theo vị trí và chỉ số mẫu."};
+$("formation").value=formation;$("formation").onchange=e=>{if(editorLocked())return;formation=e.target.value;localStorage.fmlFormation=formation;selectedSlot=null;renderPitch();renderSquadPlayers();renderBench()};
+$("autoFill").onclick=()=>{if(editorLocked())return;let pool=[...players].sort((a,b)=>b.ovr-a.ovr);let rows=slotKeys(formations[formation]);let used=new Set();rows.flat().forEach(s=>{let best=pool.find(p=>!used.has(p.id)&&positionFit(p.pos,s.pos));if(!best)best=pool.find(p=>!used.has(p.id));if(best){assignments[s.key]=best.id;used.add(best.id)}});localStorage.fmlLineup=JSON.stringify(assignments);renderPitch();renderSquadPlayers();renderBench();$("selectedHint").textContent="Đã tự xếp đội hình theo vị trí và chỉ số mẫu."};
 function positionFit(p,s){return p===s||p==="FB"&&(s==="LB"||s==="RB")||p==="WF"&&(s==="LW"||s==="RW")||p==="CB"&&s==="CB"||p==="CM"&&(s==="CM"||s==="DM"||s==="AM")||p==="DM"&&(s==="DM"||s==="CM")||p==="AM"&&(s==="AM"||s==="CM")||p==="ST"&&s==="ST"||p==="GK"&&s==="GK"||p==="RB"&&s==="RB"||p==="LB"&&s==="LB"||p==="RW"&&s==="RW"||p==="LW"&&s==="LW"}
-renderPitch();renderSquadPlayers();renderBench();renderAll();
+renderPitch();renderSquadPlayers();renderBench();renderAll();syncEditorLock();
 document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");["squad","tactics","players","match","online"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))});
 const labels={mentality:["Rất phòng ngự","Phòng ngự","Cân bằng","Tấn công","Rất tấn công"],tempo:["Rất chậm","Chậm","Trung bình","Nhanh","Rất nhanh"],press:["Rất thấp","Thấp","Trung bình","Cao","Rất cao"],width:["Rất hẹp","Hẹp","Tiêu chuẩn","Rộng","Rất rộng"]};
 function updateLabels(){Object.keys(labels).forEach(id=>$(id+"Val").textContent=labels[id][Number($(id).value)-1])}
@@ -192,8 +217,9 @@ function updateLabels(){Object.keys(labels).forEach(id=>$(id+"Val").textContent=
 const tacticIds=["style","mentality","tempo","press","width","defline","build"];
 function loadTactics(){let t=JSON.parse(localStorage.fmlTactics||"null");if(t)tacticIds.forEach(id=>{if(t[id]!==undefined)$(id).value=t[id]});updateLabels()}
 loadTactics();
-$("saveTactics").onclick=()=>{let t={};tacticIds.forEach(id=>t[id]=$(id).value);localStorage.fmlTactics=JSON.stringify(t);$("saveStatus").textContent="Đã lưu chiến thuật trên thiết bị này."};
-$("resetTactics").onclick=()=>{localStorage.removeItem("fmlTactics");tacticIds.forEach(id=>{let el=$(id);el.value=el.type==="range"?3:el.options[0].value});updateLabels();$("saveStatus").textContent="Đã đặt lại thiết lập mặc định. Nhấn Lưu chiến thuật để lưu."};
+syncEditorLock();
+$("saveTactics").onclick=()=>{if(editorLocked())return;let t={};tacticIds.forEach(id=>t[id]=$(id).value);localStorage.fmlTactics=JSON.stringify(t);$("saveStatus").textContent="Đã lưu chiến thuật trên thiết bị này."};
+$("resetTactics").onclick=()=>{if(editorLocked())return;localStorage.removeItem("fmlTactics");tacticIds.forEach(id=>{let el=$(id);el.value=el.type==="range"?3:el.options[0].value});updateLabels();$("saveStatus").textContent="Đã đặt lại thiết lập mặc định. Nhấn Lưu chiến thuật để lưu."};
 
 // FML 0.4.1 - Match Engine prototype
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -330,151 +356,83 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
 <script>
 (()=>{
   const $ = id => document.getElementById(id);
-  // Publishable key được phép công khai. KHÔNG BAO GIỜ đặt secret / service_role key ở đây.
   const SUPABASE_URL = "https://glkjnlispbtwqsonexnd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ni_ey3bPJnAA6n8r5tFP3Q_siKwALfO";
   const ERR = {
-    NOT_FOUND: "Mã phòng không tồn tại hoặc phòng đã đóng.",
-    FULL: "Phòng đã đủ 2 HLV.",
-    TOO_MANY: "Bạn thử sai quá nhiều lần. Đợi 10 phút rồi thử lại."
+    NOT_FOUND:"Mã phòng không tồn tại hoặc phòng đã đóng.", FULL:"Phòng đã đủ 2 HLV.",
+    TOO_MANY:"Bạn thử sai quá nhiều lần. Đợi 10 phút rồi thử lại.", LOCKED:"Bạn đang Ready. Hãy hủy Ready trước khi chỉnh sửa.",
+    NO_SETUP:"Hãy lưu đội hình và chiến thuật trước khi Ready.", HOST_ONLY:"Chỉ host được bắt đầu trận đấu.",
+    NOT_READY:"Cần đủ 2 HLV, cả hai Ready và có snapshot đội hình.",
+    INVALID_SETUP:"Thiết lập đội hình hoặc chiến thuật không hợp lệ.", INVALID_LINEUP:"Đội hình có cầu thủ trùng hoặc dữ liệu không hợp lệ.",
+    MATCH_STARTED:"Phiên trận đã được tạo; không thể thay đổi thiết lập.", NO_ROOM:"Bạn không còn ở trong phòng."
   };
-  let client=null, channel=null, channelRoom=null, room=null, online=null, busy=false, seq=0;
-
-  try{
-    const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");
-    if(p){ $("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||""; $("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||""; }
-  }catch(e){}
-
-  const msg = s => { $("roomMessage").textContent=s; };
-  const setStatus = s => { $("connectionState").textContent=s; };
-  function profile(){
-    const coach=$("coachName").value.trim(), club=$("clubName").value.trim();
-    try{ localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club})); }catch(e){}
-    return {p_coach:coach, p_club:club};
-  }
-  function friendly(e){
-    const t=String((e&&(e.code+" "+e.message))||e);
-    if(/anonymous/i.test(t)) return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";
-    if(/PGRST202|schema cache|does not exist/i.test(t)) return "Supabase chưa có hàm của bản 0.5.2. Hãy chạy tệp SQL.";
-    if(/rate limit|429/i.test(t)) return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";
-    return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")";
-  }
-  function getClient(){
-    if(!window.supabase||!window.supabase.createClient) throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");
-    if(!client) client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-    return client;
-  }
-  async function session(){
-    const {data,error}=await getClient().auth.getSession();
-    if(error) throw error;
-    return data.session;
-  }
-  async function rpc(name,args){
-    if(!await session()){
-      const {error}=await client.auth.signInAnonymously();
-      if(error) throw error;
-    }
-    const {data,error}=await client.rpc(name,args);
-    if(error) throw error;
-    return data;
-  }
-
+  let client=null,channel=null,channelRoom=null,room=null,online=null,busy=false,seq=0;
+  try{const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");if(p){$("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||"";$("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||"";}}catch(e){}
+  const msg=s=>{$("roomMessage").textContent=s};
+  const setupMsg=s=>{$("setupMessage").textContent=s};
+  const setStatus=s=>{$("connectionState").textContent=s};
+  function profile(){const coach=$("coachName").value.trim(),club=$("clubName").value.trim();try{localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}))}catch(e){}return {p_coach:coach,p_club:club}}
+  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có hàm của bản 0.5.3. Hãy chạy tệp migration SQL 0.5.3.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
+  function getClient(){if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return client}
+  async function session(){const {data,error}=await getClient().auth.getSession();if(error)throw error;return data.session}
+  async function rpc(name,args){if(!await session()){const {error}=await client.auth.signInAnonymously();if(error)throw error}const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
+  function me(){return room&&(room.members||[]).find(m=>m.me)}
+  function mySetup(){const m=me();return room&&(room.setups||[]).find(x=>m&&x.uid===m.uid)}
+  function otherSetup(){const m=me();return room&&(room.setups||[]).find(x=>m&&x.uid!==m.uid)}
   function render(){
-    const members=(room&&room.members)||[];
-    const label=(side,empty)=>{
-      const m=members.find(x=>x.side===side);
-      if(!m) return empty;
-      const away=!m.me && online && !online[m.uid] ? " (đang vắng)" : "";
-      return `${m.coach||"HLV chưa đặt tên"} · ${m.club||"CLB chưa đặt tên"}${m.ready?" ✓":""}${m.me?" (bạn)":""}${away}`;
-    };
-    const me=members.find(m=>m.me);
-    $("roomHost").textContent=label("home",room?"Đang chờ HLV chủ phòng":"HLV chủ phòng");
-    $("roomGuest").textContent=label("away",room?"Đang chờ đối thủ":"Đang chờ");
-    $("roomStatus").textContent=!room?"Chưa có phòng":members.length<2?"Đang chờ":members.every(m=>m.ready)?"Cả hai sẵn sàng":"Đủ 2 HLV";
+    const members=(room&&room.members)||[],self=me(),mine=mySetup(),other=otherSetup();
+    const label=(side,empty)=>{const m=members.find(x=>x.side===side);if(!m)return empty;const away=!m.me&&online&&!online[m.uid]?" (đang vắng)":"";return `${m.coach||"HLV chưa đặt tên"} · ${m.club||"CLB chưa đặt tên"}${m.ready?" ✓":""}${m.me?" (bạn)":""}${away}`};
+    $("roomHost").textContent=label("home",room?"Đang chờ HLV chủ phòng":"HLV chủ phòng");$("roomGuest").textContent=label("away",room?"Đang chờ đối thủ":"Đang chờ");
+    const bothReady=members.length===2&&members.every(m=>m.ready);
+    $("roomStatus").textContent=!room?"Chưa có phòng":room.match?"Đã tạo trận":members.length<2?"Đang chờ":bothReady?"Cả hai sẵn sàng":"Đủ 2 HLV";
     $("roomCodeLabel").textContent=room?"MÃ PHÒNG: "+room.code:"Mã phòng sẽ xuất hiện tại đây";
     $("createRoom").disabled=$("joinRoom").disabled=busy||!!room;
     $("toggleReady").disabled=$("leaveRoom").disabled=busy||!room;
     $("copyRoomCode").disabled=!room;
-    $("toggleReady").textContent=me&&me.ready?"Hủy sẵn sàng":"Sẵn sàng";
+    $("toggleReady").textContent=self&&self.ready?"Hủy sẵn sàng":"Sẵn sàng";
+    const locked=!!(self&&self.ready);window.fmlOnlineLocked=locked;
+    if(typeof window.syncEditorLock==="function")window.syncEditorLock();
+    $("saveOnlineSetup").disabled=busy||!room||locked||!!(room&&room.match);
+    $("startOnlineMatch").disabled=busy||!room||!self||self.side!=="home"||!bothReady||!!(room&&room.match);
+    $("mySetupLabel").textContent=mine?mine.formation:"Chưa lưu";
+    $("mySetupDetail").textContent=mine?Object.keys(mine.lineup||{}).length+" vị trí · đã lưu trên máy chủ":"Chưa có snapshot";
+    $("opponentSetupLabel").textContent=other?other.formation:"Chưa lưu";
+    $("opponentSetupDetail").textContent=other?Object.keys(other.lineup||{}).length+" vị trí · đã đồng bộ":"Đang chờ đối thủ";
+    if(room&&room.match){$("onlineMatchState").textContent="Phiên trận đã được tạo · ID: "+room.match.id+". Đây là trạng thái chuẩn bị chung; engine mô phỏng online chưa được bật.";}
+    else $("onlineMatchState").textContent="Trận đấu chưa được tạo. Host có thể bắt đầu khi cả hai HLV Ready.";
+    if(!room){setupMsg("Tạo hoặc tham gia phòng để chuẩn bị.");}
+    else if(locked)setupMsg("Đội hình và chiến thuật của bạn đang khóa vì đã Ready. Hủy Ready để chỉnh sửa.");
+    else if(mine)setupMsg("Snapshot đã lưu. Bạn có thể chỉnh sửa rồi lưu lại, hoặc bấm Sẵn sàng.");
+    else setupMsg("Chưa lưu thiết lập. Hãy lưu đội hình và chiến thuật trước khi Ready.");
   }
-
-  function drop(){
-    if(channel) client.removeChannel(channel);
-    channel=null; channelRoom=null; online=null;
-  }
-  async function listen(id){
-    if(channelRoom===id) return;
-    drop(); channelRoom=id;
-    const s=await session();
-    await client.realtime.setAuth();
-    if(channelRoom!==id||!s) return;
-    const ch=client.channel("room:"+id,{config:{private:true,presence:{key:s.user.id}}});
-    channel=ch;
-    ch.on("presence",{event:"sync"},()=>{ if(channel!==ch)return; online=ch.presenceState(); render(); })
-      .on("broadcast",{event:"changed"},()=>refresh())
-      .subscribe(async status=>{
-        if(channel!==ch) return;
-        if(status==="SUBSCRIBED"){ setStatus("Đã kết nối"); await ch.track({at:Date.now()}); refresh(); }
-        else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){ online=null; setStatus("Kênh trực tiếp gián đoạn, vẫn cập nhật mỗi 10 giây"); }
-      });
-  }
-  function close(text){
-    drop(); room=null; setStatus("Chưa kết nối phòng"); msg(text); render();
-  }
-  function apply(state){
-    room=state; render();
-    const full=state.members.length>1;
-    msg(!full?"Gửi mã phòng cho đối thủ.":state.members.every(m=>m.ready)?"Cả hai đã sẵn sàng. Đồng bộ trận đấu sẽ có ở bản sau.":"Hai HLV đã vào phòng.");
-    listen(state.room_id).catch(e=>{ channelRoom=null; setStatus(friendly(e)); });
-  }
-
-  // Đọc trạng thái thật từ database; cũng là tín hiệu "tôi còn ở đây"
-  async function refresh(){
-    if(busy) return;
-    const n=++seq;
-    try{
-      if(!await session()) return;
-      const s=await rpc("get_my_room");
-      if(n!==seq) return;
-      if(s.ok){ apply(s); if(!channel||channel.state==="joined") setStatus("Đã kết nối"); }
-      else if(room) close("Phòng đã đóng hoặc bạn không còn trong phòng.");
-    }catch(e){ if(n===seq&&room) setStatus("Mất kết nối, đang thử lại…"); }
-  }
-  async function act(name,args){
-    if(busy) return;
-    busy=true; seq++; render(); msg("Đang xử lý…");
-    try{
-      const s=await rpc(name,args);
-      busy=false;
-      if(name==="leave_room") close("Bạn đã rời phòng.");
-      else if(s.ok) apply(s);
-      else if(s.error==="NO_ROOM") close("Phòng đã đóng hoặc bạn không còn trong phòng.");
-      else { msg(ERR[s.error]||s.error); render(); }
-    }catch(e){ busy=false; msg(friendly(e)); render(); }
-  }
-
+  function drop(){if(channel)client.removeChannel(channel);channel=null;channelRoom=null;online=null}
+  async function listen(id){if(channelRoom===id)return;drop();channelRoom=id;const s=await session();await client.realtime.setAuth();if(channelRoom!==id||!s)return;const ch=client.channel("room:"+id,{config:{private:true,presence:{key:s.user.id}}});channel=ch;ch.on("presence",{event:"sync"},()=>{if(channel!==ch)return;online=ch.presenceState();render()}).on("broadcast",{event:"changed"},()=>refresh()).subscribe(async status=>{if(channel!==ch)return;if(status==="SUBSCRIBED"){setStatus("Đã kết nối");await ch.track({at:Date.now()});refresh()}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){online=null;setStatus("Kênh trực tiếp gián đoạn, vẫn cập nhật mỗi 10 giây")}})}
+  function close(text){drop();room=null;window.fmlOnlineLocked=false;render();setStatus("Chưa kết nối phòng");msg(text)}
+  function apply(state){room=state;render();const full=state.members.length>1;msg(!full?"Gửi mã phòng cho đối thủ.":state.match?"Phiên trận chung đã được tạo.":state.members.every(m=>m.ready)?"Cả hai đã sẵn sàng. Host có thể bắt đầu trận.":"Hai HLV đã vào phòng.");listen(state.room_id).catch(e=>{channelRoom=null;setStatus(friendly(e))})}
+  async function refresh(){if(busy)return;const n=++seq;try{if(!await session())return;const s=await rpc("get_my_room");if(n!==seq)return;if(s.ok){apply(s);if(!channel||channel.state==="joined")setStatus("Đã kết nối")}else if(room)close("Phòng đã đóng hoặc bạn không còn trong phòng.")}catch(e){if(n===seq&&room)setStatus("Mất kết nối, đang thử lại…")}}
+  async function act(name,args){if(busy)return;busy=true;seq++;render();msg("Đang xử lý…");try{const s=await rpc(name,args);busy=false;if(name==="leave_room")close("Bạn đã rời phòng.");else if(s.ok)apply(s);else{msg(ERR[s.error]||s.error);render()}}catch(e){busy=false;msg(friendly(e));render()}}
+  function setupSnapshot(){const t={};["style","mentality","tempo","press","width","defline","build"].forEach(id=>t[id]=$(id).value);return {p_formation:$("formation").value,p_lineup:currentLineup(),p_tactics:t}}
   $("createRoom").onclick=()=>act("create_room",profile());
-  $("joinRoom").onclick=()=>{
-    const code=$("joinCode").value.trim().toUpperCase();
-    if(!/^[A-Z0-9]{6}$/.test(code)){ msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số."); return; }
-    act("join_room",{p_code:code,...profile()});
+  $("joinRoom").onclick=()=>{const code=$("joinCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số.");return}act("join_room",{p_code:code,...profile()})};
+  $("toggleReady").onclick=async()=>{
+    const self=me();if(!self||busy)return;
+    if(self.ready){act("set_match_ready",{p_ready:false});return}
+    const snapshot=setupSnapshot();
+    busy=true;seq++;render();window.fmlOnlineLocked=true;
+    if(typeof window.syncEditorLock==="function")window.syncEditorLock();
+    msg("Đang lưu snapshot và xác nhận Ready…");
+    try{
+      let s=await rpc("save_match_setup",snapshot);
+      if(!s.ok){busy=false;window.fmlOnlineLocked=false;msg(ERR[s.error]||s.error);render();return}
+      s=await rpc("set_match_ready",{p_ready:true});busy=false;
+      if(s.ok)apply(s);else{window.fmlOnlineLocked=false;msg(ERR[s.error]||s.error);render()}
+    }catch(e){busy=false;window.fmlOnlineLocked=false;msg(friendly(e));render()}
   };
-  $("toggleReady").onclick=()=>{
-    const me=room&&room.members.find(m=>m.me);
-    if(me) act("set_ready",{p_ready:!me.ready,...profile()});
-  };
-  $("leaveRoom").onclick=()=>act("leave_room");
-  $("copyRoomCode").onclick=()=>{
-    if(!room) return;
-    const show=()=>msg("Mã phòng: "+room.code);
-    if(navigator.clipboard) navigator.clipboard.writeText(room.code).then(()=>msg("Đã sao chép mã phòng "+room.code)).catch(show);
-    else show();
-  };
-  setInterval(()=>{ if(!document.hidden) refresh(); },10000);
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
-  window.addEventListener("online",refresh);
-  render();
-  refresh(); // khôi phục phòng sau khi tải lại
+  $("saveOnlineSetup").onclick=()=>{if(!room||window.fmlOnlineLocked)return;act("save_match_setup",setupSnapshot())};
+  $("startOnlineMatch").onclick=()=>act("start_match",{});
+  $("leaveRoom").onclick=()=>act("leave_room",{});
+  $("copyRoomCode").onclick=()=>{if(!room)return;const show=()=>msg("Mã phòng: "+room.code);if(navigator.clipboard)navigator.clipboard.writeText(room.code).then(()=>msg("Đã sao chép mã phòng "+room.code)).catch(show);else show()};
+  setInterval(()=>{if(!document.hidden)refresh()},10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});window.addEventListener("online",refresh);render();refresh();
 })();
 </script>
 
