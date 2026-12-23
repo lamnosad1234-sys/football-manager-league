@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.4.3 | 2D Match Visualization</title>
+<title>FML 0.4.4 | Match Results & Statistics</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -27,11 +27,17 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 .match-progress{height:7px;background:#263945;border-radius:9px;overflow:hidden;margin-top:8px}.match-progress>div{height:100%;width:0;background:var(--green);transition:width .08s linear}
 .match-status{font-size:13px;color:var(--muted);min-height:20px;margin-top:7px}
 .player-dot{stroke:#fff;stroke-width:1.3}.ball-dot{fill:#fff;stroke:#111;stroke-width:1.5}
+.history-item{background:#0e1921;border:1px solid var(--line);border-radius:11px;padding:11px;margin-top:9px}
+.history-score{font-size:20px;font-weight:900;color:var(--green);white-space:nowrap}
+.history-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.result-banner{padding:12px;border-radius:11px;background:#102c22;border:1px solid #286746;margin-bottom:10px}
+.result-banner b{font-size:16px;color:#baf3d3}
+.history-empty{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
 @media(max-width:390px){.playerlist{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.slot{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.4.3</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.4.4</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -69,7 +75,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.4.3 · Mô phỏng chiến thuật ngoại tuyến kèm sân đấu 2D. Đối thủ hiện là đội mẫu, chưa phải phòng đấu trực tuyến.</div>
+<div class="notice">FML 0.4.4 · Mô phỏng chiến thuật ngoại tuyến, sân 2D và lưu kết quả. Đối thủ hiện là đội mẫu, chưa phải phòng đấu trực tuyến.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -83,6 +89,11 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <div class="match-progress"><div id="visualProgress"></div></div><div class="match-controls"><button class="primary" id="playVisual">Phát trận đấu</button><button class="secondary" id="pauseVisual">Tạm dừng</button><select id="visualSpeed" aria-label="Tốc độ trận đấu"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select></div><div class="match-status" id="visualStatus">Hãy mô phỏng trận đấu để tạo dữ liệu cho phần trình chiếu 2D.</div></div></div>
 <div class="card"><h2>Thống kê trận đấu</h2><div id="matchStats" class="statsgrid"><div class="muted">Chưa có dữ liệu trận đấu.</div></div></div>
 <div class="card"><h2>Kết quả mô phỏng</h2><div id="matchSummary" class="muted">Kết quả và thống kê sẽ xuất hiện tại đây.</div></div>
+<div class="card">
+ <div class="row"><h2>Lịch sử trận đấu</h2><button class="danger" id="clearHistory">Xóa lịch sử</button></div>
+ <p class="muted">Lưu tối đa 20 trận gần nhất trên thiết bị và trình duyệt này.</p>
+ <div id="matchHistory"><div class="history-empty">Chưa có trận đấu nào được lưu.</div></div>
+</div>
 </section>
 </main>
 <script>
@@ -200,8 +211,53 @@ function renderMatchResult(r){
  let verdict=r.hs>r.as?`${hn} giành chiến thắng.`:r.hs<r.as?`${an} giành chiến thắng.`:"Hai đội hòa nhau.";
  $("matchSummary").innerHTML=`<div class="summaryline"><b>${verdict}</b></div><div class="summaryline">Sức mạnh đội hình của bạn: ${r.home.average.toFixed(1)}/20.</div><div class="summaryline">Chỉ số tấn công / tuyến giữa / phòng ngự: ${r.home.attack.toFixed(1)} / ${r.home.midfield.toFixed(1)} / ${r.home.defence.toFixed(1)}.</div><div class="summaryline">Tác động chiến thuật: tấn công ${r.ht.attack.toFixed(1)}, phòng ngự ${r.ht.defence.toFixed(1)}, kiểm soát ${r.ht.control.toFixed(1)}.</div><div class="summaryline muted">Đối thủ hiện dùng đội hình tham chiếu được tạo tự động. Kết quả có yếu tố ngẫu nhiên và chỉ phục vụ kiểm thử engine, chưa đại diện cho cân bằng thi đấu cuối cùng.</div>`;
 }
+
+function readMatchHistory(){
+ try{return JSON.parse(localStorage.getItem("fmlMatchHistory")||"[]")}catch(e){return []}
+}
+function renderMatchHistory(){
+ const host=$("matchHistory"),history=readMatchHistory();
+ if(!history.length){host.innerHTML='<div class="history-empty">Chưa có trận đấu nào được lưu.</div>';return}
+ host.innerHTML=history.map((m,i)=>`<div class="history-item">
+  <div class="row"><div style="min-width:0;flex:1"><b>${escapeHTML(m.homeName)}</b> <span class="muted">vs</span> <b>${escapeHTML(m.awayName)}</b></div><div class="history-score">${m.hs} : ${m.as}</div></div>
+  <div class="history-meta">${escapeHTML(m.date)} · ${escapeHTML(m.formation||"Đội hình")} · ${m.homePoss}% kiểm soát bóng · ${m.hshots}-${m.ashots} cú sút</div>
+  <div class="history-meta">${m.verdict}</div>
+ </div>`).join("");
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function saveMatchToHistory(r){
+ const hn=$("homeName").value.trim()||"Đội của bạn";
+ const an=$("awayName").value.trim()||"Đội khách";
+ const verdict=r.hs>r.as?hn+" thắng":r.hs<r.as?an+" thắng":"Hòa";
+ const record={
+  date:new Date().toLocaleString("vi-VN"),
+  homeName:hn,awayName:an,hs:r.hs,as:r.as,verdict,
+  homePoss:r.homePoss,awayPoss:r.awayPoss,hshots:r.hshots,ashots:r.ashots,
+  hot:r.hot,aot:r.aot,hpasses:r.hpasses,apasses:r.apasses,
+  hfouls:r.hfouls,afouls:r.afouls,homeAverage:Number(r.home.average.toFixed(1)),
+  formation:formation
+ };
+ const history=readMatchHistory();
+ history.unshift(record);
+ try{localStorage.setItem("fmlMatchHistory",JSON.stringify(history.slice(0,20)))}
+ catch(e){$("matchNote").textContent="Không thể lưu lịch sử. Có thể bộ nhớ trình duyệt đã đầy."}
+ renderMatchHistory();
+}
+$("clearHistory").onclick=()=>{
+ if(!confirm("Bạn có chắc muốn xóa toàn bộ lịch sử trận đấu trên thiết bị này?"))return;
+ localStorage.removeItem("fmlMatchHistory");renderMatchHistory();
+};
+renderMatchHistory();
+const originalRenderMatchResult044=renderMatchResult;
+renderMatchResult=function(r){
+ originalRenderMatchResult044(r);
+ saveMatchToHistory(r);
+};
+
 $("simulateMatch").onclick=()=>{const r=simulateFootballMatch();renderMatchResult(r);$("matchNote").textContent="Đã mô phỏng xong. Thay đổi đội hình hoặc chiến thuật rồi chạy lại để so sánh."};
-$("resetMatch").onclick=()=>{$("score").textContent="- : -";$("matchState").textContent="Chưa bắt đầu";$("matchStats").innerHTML='<div class="muted">Chưa có dữ liệu trận đấu.</div>';$ ("matchSummary").textContent="Kết quả và thống kê sẽ xuất hiện tại đây.";$("matchNote").textContent="Lưu đội hình và chiến thuật trước khi mô phỏng để engine sử dụng thiết lập mới nhất."};
+$("resetMatch").onclick=()=>{$("score").textContent="- : -";$("matchState").textContent="Chưa bắt đầu";$("matchStats").innerHTML='<div class="muted">Chưa có dữ liệu trận đấu.</div>';$ ("matchSummary").textContent="Kết quả và thống kê sẽ xuất hiện tại đây.";$("matchNote").textContent="Lưu đội hình và chiến thuật trước khi mô phỏng để engine sử dụng thiết lập mới nhất.";pauseVisualMatch();visualMatch=null;visualMinute=0;visualElapsed=0;$("visualClock").textContent="00:00";$("visualProgress").style.width="0%";$("visualStatus").textContent="Đã đặt lại trận hiện tại. Lịch sử đã lưu vẫn được giữ nguyên."};
 
 
 // FML 0.4.3 - 2D match visualization. The visualization replays a generated match result.
