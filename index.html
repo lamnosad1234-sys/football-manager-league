@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.5.1.1 | Online Lobby</title>
+<title>FML 0.5.1.2 | Online Lobby</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -37,7 +37,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.1.1</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.1.2</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -76,7 +76,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.5.1.1 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
+<div class="notice">FML 0.5.1.2 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -99,17 +99,9 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 
 <section id="online" class="hidden">
 <div class="card">
-  <h2>Kết nối máy chủ FML</h2>
-  <div class="notice">FML 0.5.1.1 dùng Supabase Realtime để tạo phòng và đồng bộ trạng thái phòng giữa hai điện thoại. Đây là hệ thống phòng chờ, chưa phải trận đấu online.</div>
-  <div class="field"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" style="width:100%"></div>
-  <div class="field"><label for="sbKey">Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_... hoặc anon key" autocapitalize="off" style="width:100%"></div>
-  <div class="row"><button class="primary" id="saveSupabase">Lưu cấu hình</button><span id="connectionState" class="muted">Chưa kết nối</span></div>
-  <p class="muted">Chỉ dùng anon/publishable key. Tuyệt đối không nhập service_role key.</p>
-</div>
-<div class="card">
   <h2>Thông tin HLV</h2>
-  <div class="field"><label for="coachName">Tên HLV</label><input id="coachName" maxlength="22" placeholder="Nhập tên HLV" style="width:100%"></div>
-  <div class="field"><label for="clubName">Tên CLB</label><input id="clubName" maxlength="24" placeholder="Nhập tên CLB" style="width:100%"></div>
+  <div class="field"><label for="coachName">Tên HLV (không bắt buộc)</label><input id="coachName" maxlength="22" placeholder="Nhập tên HLV" style="width:100%"></div>
+  <div class="field"><label for="clubName">Tên CLB (không bắt buộc)</label><input id="clubName" maxlength="24" placeholder="Nhập tên CLB" style="width:100%"></div>
   <div class="grid2">
     <button class="primary" id="createRoom">Tạo phòng</button>
     <div><input id="joinCode" maxlength="6" placeholder="MÃ PHÒNG" autocapitalize="characters" style="width:100%;text-transform:uppercase"><button class="secondary" id="joinRoom" style="width:100%;margin-top:7px">Tham gia phòng</button></div>
@@ -126,10 +118,11 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
     <button class="secondary" id="toggleReady" disabled>Sẵn sàng</button>
     <button class="danger" id="leaveRoom" disabled>Rời phòng</button>
   </div>
-  <p class="muted" id="roomMessage" aria-live="polite">Hãy lưu cấu hình Supabase trước, sau đó tạo phòng hoặc nhập mã phòng.</p>
+  <p class="muted" id="roomMessage" aria-live="polite">Tạo phòng mới, hoặc nhập mã để vào phòng.</p>
+  <p class="muted">Máy chủ: <span id="connectionState">Chưa kết nối</span></p>
 </div>
 <div class="card">
-  <h2>Phạm vi bản 0.5.1.1</h2>
+  <h2>Phạm vi bản 0.5.1.2</h2>
   <ul class="muted" style="padding-left:20px;margin-bottom:0">
     <li>Tạo phòng bằng mã 6 ký tự.</li>
     <li>Người thứ hai tham gia bằng mã phòng.</li>
@@ -338,19 +331,21 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
 <script>
 (()=>{
   const $ = id => document.getElementById(id);
-  const cfg = JSON.parse(localStorage.getItem("fmlSupabaseConfig") || "null");
+  // Publishable key được phép công khai. KHÔNG BAO GIỜ đặt secret / service_role key ở đây.
+  const SUPABASE_URL = "https://glkjnlispbtwqsonexnd.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ni_ey3bPJnAA6n8r5tFP3Q_siKwALfO";
   const savedProfile = JSON.parse(localStorage.getItem("fmlCoachProfile") || "null");
-  if(cfg){ $("sbUrl").value=cfg.url||""; $("sbKey").value=cfg.key||""; }
-  if(savedProfile){ $("coachName").value=savedProfile.coach||""; $("clubName").value=savedProfile.club||""; }
+  if(savedProfile){ $("coachName").value=savedProfile.coach==="HLV chưa đặt tên"?"":savedProfile.coach||""; $("clubName").value=savedProfile.club==="CLB chưa đặt tên"?"":savedProfile.club||""; }
 
   let client=null, channel=null, roomCode=null, myRole=null, myId=localStorage.getItem("fmlPlayerId");
   if(!myId){ myId=(crypto.randomUUID?crypto.randomUUID():("p"+Date.now()+Math.random().toString(36).slice(2))); localStorage.setItem("fmlPlayerId",myId); }
-  let ready=false, peerList={}, clientConfig="";
+  let ready=false, peerList={};
 
   function msg(s){ $("roomMessage").textContent=s; }
   function profile(){
-    const p={coach:$("coachName").value.trim()||"HLV chưa đặt tên",club:$("clubName").value.trim()||"CLB chưa đặt tên"};
-    localStorage.setItem("fmlCoachProfile",JSON.stringify(p)); return p;
+    const coach=$("coachName").value.trim(), club=$("clubName").value.trim();
+    localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}));
+    return {coach:coach||"HLV chưa đặt tên",club:club||"CLB chưa đặt tên"};
   }
   function setStatus(s){ $("connectionState").textContent=s; }
   function updateButtons(active){
@@ -375,14 +370,9 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     renderPeers();
   }
   async function connect(){
-    let url=$("sbUrl").value.trim();const key=$("sbKey").value.trim();
-    // Chỉ giữ phần https://xxxx.supabase.co nếu dán thừa /rest/v1/
-    if(/^https?:\/\//i.test(url)){try{url=new URL(url).origin;$("sbUrl").value=url;}catch(e){}}
-    if(!url||!key) throw new Error("Bạn cần nhập Project URL và anon/publishable key.");
     if(!window.supabase||!window.supabase.createClient) throw new Error("Không tải được thư viện kết nối. Hãy kiểm tra mạng rồi tải lại trang.");
-    if(!client || clientConfig!==url+" "+key){ if(channel) await exitRoom(); client=window.supabase.createClient(url,key); clientConfig=url+" "+key; }
-    localStorage.setItem("fmlSupabaseConfig",JSON.stringify({url,key}));
-    setStatus("Đã lưu, chưa kiểm tra kết nối"); return client;
+    if(!client) client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    return client;
   }
   async function exitRoom(){
     const old=channel;channel=null;
@@ -402,6 +392,7 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
       if(payload&&payload.playerId!==myId) msg(`${payload.coach||"Đối thủ"} đã cập nhật trạng thái phòng.`);
     });
     const current=channel;
+    setStatus("Đang kết nối…");
     channel.subscribe(async status=>{
       if(channel!==current) return;
       if(status==="SUBSCRIBED"){
@@ -417,10 +408,6 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
       }
     });
   }
-  $("saveSupabase").addEventListener("click",async()=>{
-    try{await connect();setStatus("Đã lưu, chưa kiểm tra kết nối");msg("Cấu hình đã lưu trên thiết bị này. Bạn có thể tạo hoặc tham gia phòng.");}
-    catch(e){setStatus("Chưa kết nối");msg(e.message);}
-  });
   $("createRoom").addEventListener("click",async()=>{
     try{
       const code=Math.random().toString(36).slice(2,8).toUpperCase();
