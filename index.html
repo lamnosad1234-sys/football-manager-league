@@ -54,7 +54,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.6.0</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.7.5</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -441,7 +441,7 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
   try{const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");if(p){$("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||"";$("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||"";}}catch(e){}
   const msg=s=>{$("roomMessage").textContent=s}; const setupMsg=s=>{$("setupMessage").textContent=s}; const setStatus=s=>{$("connectionState").textContent=s};
   function profile(){const coach=$("coachName").value.trim(),club=$("clubName").value.trim();try{localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}))}catch(e){}return {p_coach:coach,p_club:club}}
-  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có hàm của bản 0.6.0. Hãy chạy migration SQL 0.6.0.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
+  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có các hàm mới nhất của FML. Hãy kiểm tra và chạy migration SQL FML 0.7.5 theo README.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
   function getClient(){if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return client}
   async function session(){const {data,error}=await getClient().auth.getSession();if(error)throw error;return data.session}
   async function rpc(name,args){if(!await session()){const {error}=await client.auth.signInAnonymously();if(error)throw error}const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
@@ -492,6 +492,18 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     const stamina=state['stamina_'+side]||{};const staminaBox=$('liveStamina');staminaBox.innerHTML='';
     active.forEach(x=>{const value=Math.max(0,Math.min(100,Number(stamina[String(x.id)]??100)));const row=document.createElement('div');row.className='stamina-row';const name=document.createElement('span');name.textContent=x.player.name;const track=document.createElement('div');track.className='stamina-track';const fill=document.createElement('div');fill.className='stamina-fill'+(value<45?' low':'');fill.style.width=value+'%';track.appendChild(fill);const num=document.createElement('b');num.textContent=Math.round(value)+'%';row.append(name,track,num);staminaBox.appendChild(row)});
   }
+  // Repair legacy UTF-8 text that was decoded as Latin-1/Windows-1252 upstream.
+  // Only apply when typical mojibake markers are present; normal Vietnamese is unchanged.
+  function repairVietnameseText(value){
+    const text=String(value??'');
+    if(!/[ÃÂÄÅá»áº]/.test(text))return text;
+    try{
+      const bytes=Uint8Array.from(Array.from(text,ch=>ch.charCodeAt(0)&255));
+      const decoded=new TextDecoder('utf-8').decode(bytes);
+      return decoded&&!decoded.includes('�')?decoded:text;
+    }catch(_){return text}
+  }
+
   function renderLiveMatch(){
     const panel=$('liveMatchPanel'),placeholder=$('liveMatchPlaceholder'),m=room&&room.match;
     placeholder.classList.add('hidden');
@@ -542,11 +554,11 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     const statRows=[['Kiểm soát bóng',homePoss+'% : '+awayPoss+'%'],['Cú sút',(statsHome.shots||0)+' : '+(statsAway.shots||0)],['Sút trúng đích',(statsHome.shots_on_target||0)+' : '+(statsAway.shots_on_target||0)],['Chuyền bóng',(statsHome.passes_completed||0)+' : '+(statsAway.passes_completed||0)],['Tắc bóng',(statsHome.tackles||0)+' : '+(statsAway.tackles||0)],['Phạt góc',(statsHome.corners||0)+' : '+(statsAway.corners||0)],['Phạm lỗi',(statsHome.fouls||0)+' : '+(statsAway.fouls||0)],['Thẻ vàng',(statsHome.yellow_cards||0)+' : '+(statsAway.yellow_cards||0)]];
     $('liveOnlineMatchStats').innerHTML='';statRows.forEach(([label,value])=>{const d=document.createElement('div');d.className='statbox';const small=document.createElement('small');small.textContent=label;const b=document.createElement('b');b.textContent=value;d.append(small,b);$('liveOnlineMatchStats').appendChild(d)});
     const playerStats=state.player_stats||{};const leaders=Object.entries(playerStats).map(([key,st])=>{const cut=key.indexOf('_');const side=key.slice(0,cut);const id=Number(key.slice(cut+1));const player=players.find(p=>p.id===id);return {side,player,st,score:(Number(st.goals||0)*5)+Number(st.shots||0)+Number(st.passes||0)*0.08+Number(st.tackles||0)*0.12}}).filter(x=>x.player).sort((a,b)=>b.score-a.score).slice(0,5);
-    const leaderBox=$('livePlayerStats');leaderBox.innerHTML='';if(!leaders.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có thống kê cầu thủ.';leaderBox.appendChild(empty)}else leaders.forEach(x=>{const d=document.createElement('div');d.className='event-item';const name=document.createElement('span');name.textContent=x.player.name+' · '+(x.side==='home'?'Đội nhà':'Đội khách');const detail=document.createElement('span');detail.textContent=(x.st.goals||0)+' bàn · '+(x.st.shots||0)+' sút · '+(x.st.passes||0)+' chuyền · '+(x.st.tackles||0)+' tắc bóng';d.append(name,detail);leaderBox.appendChild(d)});
+    const leaderBox=$('livePlayerStats');leaderBox.innerHTML='';if(!leaders.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có thống kê cầu thủ.';leaderBox.appendChild(empty)}else leaders.forEach(x=>{const d=document.createElement('div');d.className='event-item';const name=document.createElement('span');name.textContent=repairVietnameseText(x.player.name)+' · '+(x.side==='home'?'Đội nhà':'Đội khách');const detail=document.createElement('span');detail.textContent=(x.st.goals||0)+' bàn · '+(x.st.shots||0)+' sút · '+(x.st.passes||0)+' chuyền · '+(x.st.tackles||0)+' tắc bóng';d.append(name,detail);leaderBox.appendChild(d)});
     const feed=$('liveEventFeed');feed.innerHTML='';
     const events=Array.isArray(state.events)?state.events.slice(-18).reverse():[];
     if(!events.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có tình huống đáng chú ý.';feed.appendChild(empty)}
-    events.forEach(ev=>{const item=document.createElement('div');item.className='event-item'+(ev.type==='goal'?' goal':'');const min=document.createElement('span');min.className='event-minute';min.textContent=(ev.minute||0)+"'";const desc=document.createElement('span');desc.textContent=ev.text||'Diễn biến trận đấu';item.append(min,desc);feed.appendChild(item)});
+    events.forEach(ev=>{const item=document.createElement('div');item.className='event-item'+(ev.type==='goal'?' goal':'');const min=document.createElement('span');min.className='event-minute';min.textContent=(ev.minute||0)+"'";const desc=document.createElement('span');desc.textContent=repairVietnameseText(ev.text||'Diễn biến trận đấu');item.append(min,desc);feed.appendChild(item)});
   }
   function renderConfirmation(){
     const box=$('tacticalConfirmation'),m=room&&room.match;
