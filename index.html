@@ -1,662 +1,119 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101712">
-<title>FML 0.2 | Football Manager League</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101820">
+<title>FML 0.3 | Đội hình & Chiến thuật</title>
 <style>
-:root {
-  --bg:#101712;
-  --panel:#19231c;
-  --panel2:#202c23;
-  --green:#a6e36e;
-  --muted:#94a196;
-  --line:#304034;
-  --white:#f2f5ef;
-  --red:#ef7777;
-  --gold:#e9c66b;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
-header{
-  position:sticky;top:0;z-index:10;
-  padding:15px 17px;background:#141d17;
-  border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-}
-.logo{font-size:23px;font-weight:950;letter-spacing:1px}
-.logo span{color:var(--green)}
-.season{font-size:10px;color:var(--muted);margin-top:4px}
-.version{
-  font-size:10px;color:var(--green);
-  border:1px solid #49623d;padding:5px 8px;border-radius:20px;
-}
-main{max-width:700px;margin:auto;padding:18px 15px 100px}
-.page{display:none}
-.page.active{display:block}
-.eyebrow{
-  color:var(--green);font-size:10px;
-  font-weight:850;letter-spacing:2px;
-}
-h1{font-size:26px;margin:8px 0 5px}
-h2{font-size:17px;margin:0}
-.subtitle{font-size:12px;color:var(--muted);line-height:1.5}
-.section-title{
-  display:flex;align-items:center;justify-content:space-between;
-  margin:24px 0 12px;gap:8px;
-}
-.section-title span{font-size:11px;color:var(--green)}
-.panel{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:15px;padding:15px;margin-top:12px;
-}
-.club-card{
-  margin-top:18px;padding:20px;border-radius:18px;
-  background:linear-gradient(135deg,#2b4230,#17251c);
-  border:1px solid #496348;
-}
-.club-top{display:flex;align-items:center;gap:14px}
-.club-logo{
-  width:60px;height:60px;border-radius:15px;
-  background:#e6eddf;color:#243c2a;
-  display:grid;place-items:center;font-size:21px;font-weight:950;
-}
-.club-name{font-size:19px;font-weight:850}
-.club-league{font-size:11px;color:#b8c9b5;margin-top:5px}
-.stats{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  margin-top:19px;padding-top:15px;border-top:1px solid #52664e;
-}
-.stat strong{display:block;font-size:22px}
-.stat small{font-size:10px;color:#b7c6b5}
-.grid{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
-}
-.metric{
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:13px;padding:14px;
-}
-.metric small{font-size:10px;color:var(--muted)}
-.metric strong{display:block;font-size:21px;margin-top:6px}
-.metric p{font-size:10px;color:var(--muted);margin:4px 0 0}
-.toolbar{
-  display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;
-}
-input,select{
-  min-width:0;background:var(--panel2);color:var(--white);
-  border:1px solid var(--line);border-radius:10px;
-  padding:12px;outline:none;
-}
-input{width:100%}
-.toolbar input{flex:1;min-width:140px}
-.toolbar select{flex:1;min-width:115px}
-.btn{
-  border:1px solid var(--line);border-radius:9px;
-  background:var(--panel2);color:var(--white);
-  padding:10px 13px;font-size:12px;font-weight:700;
-}
-.btn.primary{background:var(--green);color:#172016;border-color:var(--green)}
-.btn.danger{color:var(--red)}
-.btn:active{opacity:.75}
-.player-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.player-row{
-  display:flex;align-items:center;gap:11px;
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:12px;padding:11px;
-}
-.player-avatar{
-  width:39px;height:39px;flex-shrink:0;
-  border-radius:11px;background:#304535;
-  display:grid;place-items:center;color:var(--green);
-  font-weight:900;font-size:13px;
-}
-.player-info{flex:1;min-width:0}
-.player-info strong{font-size:13px;display:block}
-.player-info small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
-.rating{
-  font-size:15px;font-weight:900;color:var(--green);
-  text-align:right;min-width:35px;
-}
-.rating small{display:block;font-size:9px;color:var(--muted);font-weight:400}
-.position{
-  display:inline-block;padding:3px 6px;
-  background:#304535;color:var(--green);
-  border-radius:5px;font-size:9px;font-weight:800;
-}
-.badge{
-  display:inline-block;border-radius:20px;padding:4px 7px;
-  background:#29372b;color:var(--green);font-size:9px;
-}
-.badge.reserve{background:#30363c;color:#c4cbd1}
-.badge.injured{background:#482a2a;color:#ffaaaa}
-nav{
-  position:fixed;bottom:0;left:0;right:0;z-index:15;
-  display:flex;justify-content:space-around;
-  background:#172019;border-top:1px solid var(--line);
-  padding:9px 2px calc(9px + env(safe-area-inset-bottom));
-}
-nav button{
-  background:none;border:0;color:var(--muted);
-  font-size:10px;display:flex;flex-direction:column;
-  align-items:center;gap:4px;padding:5px 8px;
-}
-nav button b{font-size:19px;font-weight:500}
-nav button.active{color:var(--green)}
-.table-head{
-  display:flex;justify-content:space-between;
-  align-items:center;font-size:10px;color:var(--muted);
-  padding:9px 12px;
-}
-.profile-top{
-  display:flex;align-items:center;gap:14px;
-  padding:16px;background:linear-gradient(130deg,#283c2b,#19231c);
-  border:1px solid #465b43;border-radius:15px;margin-top:15px;
-}
-.profile-avatar{
-  width:65px;height:65px;border-radius:17px;
-  background:var(--green);color:#172016;
-  display:grid;place-items:center;font-size:21px;font-weight:950;
-}
-.profile-top h2{font-size:19px;margin-bottom:6px}
-.profile-meta{font-size:11px;color:#bdcabb;line-height:1.7}
-.rating-summary{
-  text-align:center;background:var(--panel);
-  padding:16px;border:1px solid var(--line);
-  border-radius:13px;margin-top:12px;
-}
-.rating-summary strong{font-size:34px;color:var(--green)}
-.rating-summary small{display:block;color:var(--muted);font-size:10px}
-.attribute{margin-top:13px}
-.attribute-head{
-  display:flex;justify-content:space-between;
-  font-size:11px;margin-bottom:6px;
-}
-.attribute-head span:last-child{color:var(--green);font-weight:800}
-.bar{height:6px;background:#303b32;border-radius:10px;overflow:hidden}
-.bar i{height:100%;display:block;background:var(--green);border-radius:10px}
-.attribute-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:0 15px;
-}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.detail{
-  background:var(--panel2);padding:11px;border-radius:9px;
-}
-.detail small{font-size:9px;color:var(--muted);display:block}
-.detail strong{font-size:13px;display:block;margin-top:5px}
-.modal{
-  display:none;position:fixed;inset:0;z-index:30;
-  background:rgba(0,0,0,.8);overflow-y:auto;padding:18px 12px;
-}
-.modal.show{display:block}
-.modal-box{
-  background:var(--bg);border:1px solid var(--line);
-  border-radius:17px;max-width:600px;margin:15px auto;
-  padding:16px;
-}
-.modal-head{display:flex;justify-content:space-between;align-items:center}
-.close{
-  background:var(--panel2);color:white;border:0;
-  border-radius:8px;padding:9px 12px;
-}
-.notice{
-  color:var(--muted);font-size:11px;line-height:1.7;
-  background:var(--panel);border:1px solid var(--line);
-  border-radius:11px;padding:12px;margin-top:15px;
-}
-.empty{
-  text-align:center;padding:25px;color:var(--muted);
-  background:var(--panel);border-radius:12px;margin-top:12px;
-}
-@media(min-width:550px){
-  .grid{grid-template-columns:repeat(4,1fr)}
-}
+:root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px 16px 14px;background:#101b24;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:.08em;color:var(--green);font-size:12px}.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:22px;margin:3px 0 0}.version{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:20px}
+nav{display:flex;gap:8px;padding:12px 12px 0;overflow:auto}nav button{white-space:nowrap;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-weight:700}nav button.active{background:#1c4938;color:#baf3d3;border-color:#287a54}
+main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:13px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px;color:#c7d6de}.muted{color:var(--muted);font-size:13px}select,input{background:#0e1921;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px;max-width:100%}button{cursor:pointer}.primary{background:var(--green);color:#062315;border:0;border-radius:10px;padding:11px 15px;font-weight:900}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:700}.danger{background:#49282c;color:#ffd6d6;border:1px solid #754047;border-radius:9px;padding:9px 12px}
+.pitch{background:linear-gradient(90deg,#14583c,#176744);border:3px solid #c7e8d0;border-radius:12px;padding:12px 8px;position:relative;overflow:hidden}
+.pitch:before{content:"";position:absolute;inset:8px;border:1px solid #a8d9b7;border-radius:4px;pointer-events:none}.pitch:after{content:"";position:absolute;left:50%;top:8px;bottom:8px;border-left:1px solid #a8d9b7;pointer-events:none}
+.lineup{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}.line{display:flex;justify-content:space-evenly;gap:5px;min-height:56px;align-items:center}.slot{width:31%;max-width:105px;min-height:51px;background:#092c20d9;border:1px solid #8bc9a1;border-radius:9px;color:white;padding:5px 3px;text-align:center;font-size:11px}.slot b{display:block;font-size:12px}.slot small{color:#c7e8d0}.slot.selected{outline:3px solid var(--gold);background:#5b4820}
+.playerlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.player{background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:left;color:var(--text);min-width:0}.player b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{color:var(--muted)}.player.chosen{border-color:var(--gold);background:#302b1c}
+.field{margin:12px 0}.field label{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:700}.field input[type=range]{width:100%;accent-color:var(--green);padding:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2>div{min-width:0}.notice{padding:10px;border-radius:10px;background:#102c22;color:#bcebd0;font-size:13px}.hidden{display:none!important}
+@media(max-width:390px){.playerlist{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.slot{font-size:10px}}
 </style>
 </head>
 <body>
-
-<header>
-  <div>
-    <div class="logo">F<span>ML</span></div>
-    <div class="season">FOOTBALL MANAGER LEAGUE · 2026/27</div>
-  </div>
-  <div class="version">VERSION 0.2</div>
-</header>
-
-<main>
-
-<!-- DASHBOARD -->
-<section id="home" class="page active">
-  <div class="eyebrow">MANAGER DASHBOARD</div>
-  <h1>Tổng quan CLB</h1>
-  <div class="subtitle">Chào mừng HLV đến với mùa giải mới.</div>
-
-  <div class="club-card">
-    <div class="club-top">
-      <div class="club-logo">FC</div>
-      <div>
-        <div class="club-name" id="dashClub">FC Mẫu</div>
-        <div class="club-league">Premier League · Anh</div>
-        <div class="badge">CLB thử nghiệm</div>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><strong id="dashPlayers">22</strong><small>Cầu thủ</small></div>
-      <div class="stat"><strong>11</strong><small>Đá chính</small></div>
-      <div class="stat"><strong>50M</strong><small>Ngân sách €</small></div>
-    </div>
-  </div>
-
-  <div class="section-title"><h2>Thông tin đội bóng</h2><span>2026/27</span></div>
-  <div class="grid">
-    <div class="metric"><small>ĐỘI HÌNH</small><strong>4-3-3</strong><p>Sơ đồ mặc định</p></div>
-    <div class="metric"><small>QUỸ LƯƠNG</small><strong>€1.2M</strong><p>Mỗi tuần</p></div>
-    <div class="metric"><small>ĐỘ TUỔI TB</small><strong id="averageAge">24.5</strong><p>Tuổi cầu thủ</p></div>
-    <div class="metric"><small>CHẤT LƯỢNG ĐỘI</small><strong id="averageRating">14.2</strong><p>Chỉ số trung bình</p></div>
-  </div>
-
-  <div class="section-title"><h2>Đội hình tiêu biểu</h2>
-    <button class="btn" onclick="showPage('squad')">Xem đội hình →</button>
-  </div>
-  <div id="topPlayers" class="player-list"></div>
-
-  <div class="notice">
-    FML 0.2 là phiên bản thử nghiệm hệ thống dữ liệu.
-    Toàn bộ cầu thủ và chỉ số hiện tại đều là dữ liệu giả lập.
-  </div>
-</section>
-
-<!-- SQUAD -->
-<section id="squad" class="page">
-  <div class="eyebrow">FIRST TEAM</div>
-  <h1>Đội hình CLB</h1>
-  <div class="subtitle">Quản lý cầu thủ đá chính và dự bị.</div>
-
-  <div class="section-title">
-    <h2>Đội hình chính</h2><span id="starterCount">11 / 11</span>
-  </div>
-  <div id="starters" class="player-list"></div>
-
-  <div class="section-title">
-    <h2>Đội hình dự bị</h2><span id="reserveCount">11 cầu thủ</span>
-  </div>
-  <div id="reserves" class="player-list"></div>
-
-  <div class="notice">
-    Nhấn vào cầu thủ để xem hồ sơ. Bạn có thể thay đổi trạng thái đá chính
-    hoặc dự bị ngay trong hồ sơ cầu thủ.
-  </div>
-</section>
-
-<!-- DATABASE -->
-<section id="database" class="page">
-  <div class="eyebrow">PLAYER DATABASE</div>
-  <h1>Cơ sở dữ liệu</h1>
-  <div class="subtitle">Tìm kiếm và lọc cầu thủ trong CLB.</div>
-
-  <div class="toolbar">
-    <input id="search" placeholder="Tìm tên cầu thủ..." oninput="renderDatabase()">
-  </div>
-  <div class="toolbar">
-    <select id="positionFilter" onchange="renderDatabase()">
-      <option value="ALL">Tất cả vị trí</option>
-      <option value="GK">Thủ môn</option>
-      <option value="DEF">Hậu vệ</option>
-      <option value="MID">Tiền vệ</option>
-      <option value="ATT">Tiền đạo</option>
-    </select>
-    <select id="sortFilter" onchange="renderDatabase()">
-      <option value="rating">Xếp theo năng lực</option>
-      <option value="age">Xếp theo tuổi</option>
-      <option value="name">Xếp theo tên</option>
-    </select>
-  </div>
-  <div class="table-head">
-    <span>CẦU THỦ · VỊ TRÍ</span><span>CA · TUỔI</span>
-  </div>
-  <div id="databaseList" class="player-list"></div>
-  <div id="databaseCount" class="subtitle" style="margin-top:12px"></div>
-</section>
-
-<!-- CLUB -->
-<section id="club" class="page">
-  <div class="eyebrow">CLUB MANAGEMENT</div>
-  <h1>Quản lý CLB</h1>
-  <div class="subtitle">Thông tin cơ bản của đội bóng.</div>
-
-  <div class="panel">
-    <div class="section-title" style="margin-top:0">
-      <h2>Thông tin câu lạc bộ</h2>
-      <span>EDITABLE</span>
-    </div>
-    <label class="subtitle">Tên câu lạc bộ</label>
-    <input id="clubNameInput" value="FC Mẫu" maxlength="35" style="margin-top:7px">
-    <label class="subtitle" style="display:block;margin-top:14px">Sân vận động</label>
-    <input id="stadiumInput" value="FML Stadium" maxlength="40" style="margin-top:7px">
-    <button class="btn primary" style="width:100%;margin-top:14px" onclick="saveClub()">Lưu thông tin CLB</button>
-  </div>
-
-  <div class="section-title"><h2>Tài chính</h2></div>
-  <div class="grid">
-    <div class="metric"><small>NGÂN SÁCH CHUYỂN NHƯỢNG</small><strong>€50M</strong><p>Dữ liệu mẫu</p></div>
-    <div class="metric"><small>QUỸ LƯƠNG / TUẦN</small><strong>€1.2M</strong><p>Dữ liệu mẫu</p></div>
-    <div class="metric"><small>SỨC CHỨA SÂN</small><strong>45,000</strong><p>Khán giả</p></div>
-    <div class="metric"><small>ĐỊNH GIÁ CLB</small><strong>€320M</strong><p>Dữ liệu mẫu</p></div>
-  </div>
-
-  <div class="section-title"><h2>Thông tin hệ thống</h2></div>
-  <div class="panel">
-    <div class="detail-grid">
-      <div class="detail"><small>PHIÊN BẢN</small><strong>FML 0.2</strong></div>
-      <div class="detail"><small>MÙA GIẢI</small><strong>2026/27</strong></div>
-      <div class="detail"><small>HỆ THỐNG DỮ LIỆU</small><strong>Demo</strong></div>
-      <div class="detail"><small>NGƯỜI CHƠI</small><strong>1 HLV</strong></div>
-    </div>
-  </div>
-  <div class="notice">
-    Thông tin tài chính hiện chỉ là dữ liệu minh họa.
-    Hệ thống chuyển nhượng và tài chính thực tế sẽ được phát triển ở phiên bản sau.
-  </div>
-</section>
-
-</main>
-
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.3</span></div></header>
 <nav>
-  <button class="active" onclick="showPage('home',this)"><b>⌂</b>Tổng quan</button>
-  <button onclick="showPage('squad',this)"><b>♟</b>Đội hình</button>
-  <button onclick="showPage('database',this)"><b>▤</b>Cầu thủ</button>
-  <button onclick="showPage('club',this)"><b>⚙</b>CLB</button>
+<button class="active" data-tab="squad">Đội hình</button>
+<button data-tab="tactics">Chiến thuật</button>
+<button data-tab="players">Danh sách cầu thủ</button>
 </nav>
-
-<!-- PLAYER PROFILE MODAL -->
-<div class="modal" id="playerModal" onclick="outsideClose(event)">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div class="eyebrow">PLAYER PROFILE</div>
-      <button class="close" onclick="closeProfile()">✕</button>
-    </div>
-    <div id="profileContent"></div>
-  </div>
+<main>
+<section id="squad">
+<div class="card">
+<div class="row"><div><h2>Đội hình thi đấu</h2><div class="muted">Chạm vào một vị trí trên sân, sau đó chọn cầu thủ bên dưới để xếp vào vị trí đó.</div></div>
+<select id="formation"><option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option><option>4-1-4-1</option></select></div>
+<div class="pitch" style="margin-top:14px"><div class="lineup" id="pitchLines"></div></div>
+<div class="row" style="margin-top:12px"><span class="muted" id="selectedHint">Chưa chọn vị trí.</span><button class="secondary" id="autoFill">Tự xếp đội hình</button></div>
 </div>
-
+<div class="card"><h2>Cầu thủ để xếp</h2><div class="muted" style="margin-bottom:9px">Chọn cầu thủ để đưa vào vị trí đang được đánh dấu.</div><div class="playerlist" id="squadPlayers"></div></div>
+<div class="card"><h2>Đội hình dự bị</h2><div id="bench" class="playerlist"></div></div>
+</section>
+<section id="tactics" class="hidden">
+<div class="card"><h2>Thiết lập chiến thuật</h2><div class="notice">Các thiết lập hiện được lưu trên thiết bị này. Engine trận đấu sẽ sử dụng chúng ở phiên bản 0.4.</div>
+<div class="field"><label for="style">Phong cách chơi</label><select id="style" style="width:100%"><option value="possession">Kiểm soát bóng</option><option value="counter">Phản công nhanh</option><option value=" gegen">Gegenpressing</option><option value="direct">Chơi trực diện</option><option value="balanced">Cân bằng</option></select></div>
+<div class="field"><label for="mentality">Tâm thế <span id="mentalityVal">Cân bằng</span></label><input id="mentality" type="range" min="1" max="5" value="3"></div>
+<div class="field"><label for="tempo">Nhịp độ <span id="tempoVal">Trung bình</span></label><input id="tempo" type="range" min="1" max="5" value="3"></div>
+<div class="field"><label for="press">Cường độ pressing <span id="pressVal">Trung bình</span></label><input id="press" type="range" min="1" max="5" value="3"></div>
+<div class="field"><label for="width">Độ rộng đội hình <span id="widthVal">Tiêu chuẩn</span></label><input id="width" type="range" min="1" max="5" value="3"></div>
+<div class="grid2">
+<div class="field"><label for="defline">Hàng thủ</label><select id="defline" style="width:100%"><option value="low">Lùi sâu</option><option value="normal" selected>Bình thường</option><option value="high">Dâng cao</option></select></div>
+<div class="field"><label for="build">Triển khai bóng</label><select id="build" style="width:100%"><option value="short">Chuyền ngắn</option><option value="mixed" selected>Phối hợp đa dạng</option><option value="long">Chuyền dài</option></select></div>
+</div>
+<div class="row"><button class="primary" id="saveTactics">Lưu chiến thuật</button><button class="secondary" id="resetTactics">Đặt lại</button></div><p class="muted" id="saveStatus" aria-live="polite"></p>
+</div>
+</section>
+<section id="players" class="hidden">
+<div class="card"><h2>Đội hình mẫu</h2><div class="muted">Dữ liệu minh họa để phát triển gameplay. Đây chưa phải roster chính thức mùa 2026/27.</div><div id="allPlayers" class="playerlist" style="margin-top:10px"></div></div>
+</section>
+</main>
 <script>
-const initialPlayers = [
- {id:1,name:"Alex Morgan",age:27,nation:"Anh",pos:"GK",foot:"Phải",number:1,ca:15,pa:17,starter:true,fitness:95,form:14,morale:16,
-  tech:{Handling:15,Kicking:13,Reflexes:16,OneOnOnes:15,Passing:12},
-  mental:{Decisions:15,Concentration:16,Positioning:15,Composure:15},
-  physical:{Agility:15,Strength:13,Jumping:14,Stamina:14}},
- {id:2,name:"Daniel Carter",age:25,nation:"Anh",pos:"RB",foot:"Phải",number:2,ca:14,pa:16,starter:true,fitness:92,form:13,morale:15,
-  tech:{Crossing:14,Passing:13,Tackling:14,Dribbling:13,Marking:14},
-  mental:{Decisions:13,WorkRate:15,Teamwork:15,Positioning:14},
-  physical:{Pace:15,Acceleration:15,Stamina:16,Strength:13}},
- {id:3,name:"Lucas Silva",age:26,nation:"Brazil",pos:"CB",foot:"Phải",number:4,ca:15,pa:16,starter:true,fitness:90,form:15,morale:16,
-  tech:{Heading:16,Tackling:15,Marking:15,Passing:13,Technique:12},
-  mental:{Anticipation:15,Decisions:15,Positioning:16,Concentration:14},
-  physical:{Strength:16,Jumping:16,Pace:13,Stamina:14}},
- {id:4,name:"Oliver James",age:24,nation:"Anh",pos:"CB",foot:"Trái",number:5,ca:14,pa:17,starter:true,fitness:94,form:14,morale:15,
-  tech:{Heading:15,Tackling:14,Marking:15,Passing:14,Technique:13},
-  mental:{Anticipation:14,Decisions:14,Positioning:15,Teamwork:15},
-  physical:{Strength:15,Jumping:15,Pace:14,Stamina:15}},
- {id:5,name:"Mateo Garcia",age:23,nation:"Tây Ban Nha",pos:"LB",foot:"Trái",number:3,ca:14,pa:17,starter:true,fitness:91,form:15,morale:16,
-  tech:{Crossing:15,Dribbling:14,Tackling:13,Passing:14,Technique:14},
-  mental:{Decisions:14,WorkRate:15,Teamwork:14,Positioning:13},
-  physical:{Pace:16,Acceleration:16,Stamina:15,Agility:15}},
- {id:6,name:"Noah Wilson",age:25,nation:"Anh",pos:"DM",foot:"Phải",number:6,ca:16,pa:17,starter:true,fitness:96,form:16,morale:17,
-  tech:{Passing:16,Tackling:16,FirstTouch:15,Technique:15,LongShots:13},
-  mental:{Decisions:16,Vision:15,Positioning:16,Teamwork:16},
-  physical:{Stamina:17,Strength:15,Balance:15,Pace:13}},
- {id:7,name:"Ethan Brown",age:22,nation:"Anh",pos:"CM",foot:"Phải",number:8,ca:15,pa:18,starter:true,fitness:93,form:15,morale:17,
-  tech:{Passing:15,Dribbling:15,FirstTouch:16,Technique:15,LongShots:14},
-  mental:{Vision:16,Decisions:15,WorkRate:16,Teamwork:15},
-  physical:{Stamina:16,Agility:15,Balance:15,Acceleration:14}},
- {id:8,name:"Diego Fernandez",age:24,nation:"Argentina",pos:"AM",foot:"Trái",number:10,ca:17,pa:19,starter:true,fitness:89,form:17,morale:18,
-  tech:{Passing:17,Dribbling:17,FirstTouch:17,Technique:18,LongShots:15},
-  mental:{Vision:18,Flair:18,Decisions:16,Composure:16},
-  physical:{Agility:17,Acceleration:16,Balance:16,Stamina:14}},
- {id:9,name:"Ryan Taylor",age:23,nation:"Anh",pos:"RW",foot:"Trái",number:7,ca:16,pa:18,starter:true,fitness:95,form:16,morale:17,
-  tech:{Dribbling:17,Crossing:15,Finishing:15,FirstTouch:16,Technique:16},
-  mental:{Flair:17,OffBall:16,Decisions:15,Anticipation:15},
-  physical:{Pace:17,Acceleration:18,Agility:17,Stamina:15}},
- {id:10,name:"Gabriel Costa",age:25,nation:"Brazil",pos:"ST",foot:"Phải",number:9,ca:17,pa:18,starter:true,fitness:91,form:17,morale:18,
-  tech:{Finishing:18,Heading:15,FirstTouch:16,Dribbling:15,Technique:16},
-  mental:{Composure:17,OffBall:17,Anticipation:17,Decisions:16},
-  physical:{Pace:16,Strength:16,Acceleration:16,Jumping:15}},
- {id:11,name:"Kai Nakamura",age:21,nation:"Nhật Bản",pos:"LW",foot:"Phải",number:11,ca:15,pa:19,starter:true,fitness:94,form:15,morale:17,
-  tech:{Dribbling:17,Crossing:14,Finishing:14,FirstTouch:16,Technique:17},
-  mental:{Flair:18,Vision:15,OffBall:16,Decisions:14},
-  physical:{Pace:18,Acceleration:18,Agility:17,Stamina:15}},
- {id:12,name:"Ben Foster",age:28,nation:"Anh",pos:"GK",foot:"Phải",number:13,ca:13,pa:13,starter:false,fitness:98,form:13,morale:14,
-  tech:{Handling:13,Kicking:14,Reflexes:14,OneOnOnes:13,Passing:12},
-  mental:{Decisions:13,Concentration:14,Positioning:13,Composure:14},
-  physical:{Agility:13,Strength:14,Jumping:13,Stamina:12}},
- {id:13,name:"Theo Martin",age:20,nation:"Pháp",pos:"RB",foot:"Phải",number:22,ca:12,pa:17,starter:false,fitness:97,form:14,morale:16,
-  tech:{Crossing:13,Passing:12,Tackling:12,Dribbling:13,Marking:12},
-  mental:{Decisions:12,WorkRate:14,Teamwork:13,Positioning:12},
-  physical:{Pace:16,Acceleration:16,Stamina:14,Strength:11}},
- {id:14,name:"Victor Santos",age:27,nation:"Portugal",pos:"CB",foot:"Trái",number:15,ca:14,pa:14,starter:false,fitness:92,form:13,morale:15,
-  tech:{Heading:15,Tackling:14,Marking:14,Passing:13,Technique:12},
-  mental:{Anticipation:14,Decisions:14,Positioning:14,Concentration:15},
-  physical:{Strength:15,Jumping:15,Pace:12,Stamina:13}},
- {id:15,name:"Jack Robinson",age:22,nation:"Anh",pos:"CB",foot:"Phải",number:18,ca:13,pa:16,starter:false,fitness:96,form:14,morale:16,
-  tech:{Heading:14,Tackling:13,Marking:14,Passing:13,Technique:12},
-  mental:{Anticipation:13,Decisions:13,Positioning:14,Teamwork:14},
-  physical:{Strength:14,Jumping:14,Pace:13,Stamina:14}},
- {id:16,name:"Marco Rossi",age:24,nation:"Italy",pos:"LB",foot:"Trái",number:21,ca:13,pa:16,starter:false,fitness:93,form:14,morale:15,
-  tech:{Crossing:14,Dribbling:13,Tackling:13,Passing:13,Technique:13},
-  mental:{Decisions:13,WorkRate:14,Teamwork:14,Positioning:13},
-  physical:{Pace:15,Acceleration:15,Stamina:15,Agility:14}},
- {id:17,name:"Samuel Lee",age:20,nation:"Hàn Quốc",pos:"DM",foot:"Phải",number:16,ca:13,pa:18,starter:false,fitness:97,form:15,morale:17,
-  tech:{Passing:14,Tackling:14,FirstTouch:13,Technique:14,LongShots:12},
-  mental:{Decisions:14,Vision:13,Positioning:14,Teamwork:15},
-  physical:{Stamina:16,Strength:13,Balance:14,Pace:14}},
- {id:18,name:"Adam Clark",age:26,nation:"Anh",pos:"CM",foot:"Phải",number:20,ca:14,pa:14,starter:false,fitness:91,form:13,morale:14,
-  tech:{Passing:15,Dribbling:13,FirstTouch:14,Technique:14,LongShots:14},
-  mental:{Vision:14,Decisions:14,WorkRate:15,Teamwork:15},
-  physical:{Stamina:15,Agility:13,Balance:14,Acceleration:13}},
- {id:19,name:"Luis Herrera",age:21,nation:"Mexico",pos:"AM",foot:"Trái",number:19,ca:13,pa:18,starter:false,fitness:95,form:14,morale:16,
-  tech:{Passing:14,Dribbling:15,FirstTouch:14,Technique:15,LongShots:13},
-  mental:{Vision:15,Flair:16,Decisions:13,Composure:13},
-  physical:{Agility:16,Acceleration:15,Balance:14,Stamina:14}},
- {id:20,name:"Chris Evans",age:25,nation:"Anh",pos:"RW",foot:"Phải",number:17,ca:13,pa:14,starter:false,fitness:94,form:13,morale:14,
-  tech:{Dribbling:14,Crossing:14,Finishing:13,FirstTouch:13,Technique:13},
-  mental:{Flair:14,OffBall:14,Decisions:13,Anticipation:13},
-  physical:{Pace:15,Acceleration:15,Agility:14,Stamina:14}},
- {id:21,name:"Pedro Almeida",age:22,nation:"Brazil",pos:"ST",foot:"Phải",number:23,ca:14,pa:17,starter:false,fitness:96,form:15,morale:16,
-  tech:{Finishing:15,Heading:14,FirstTouch:14,Dribbling:14,Technique:14},
-  mental:{Composure:14,OffBall:15,Anticipation:14,Decisions:13},
-  physical:{Pace:15,Strength:14,Acceleration:15,Jumping:14}},
- {id:22,name:"Mason Green",age:19,nation:"Anh",pos:"LW",foot:"Trái",number:24,ca:12,pa:18,starter:false,fitness:98,form:14,morale:17,
-  tech:{Dribbling:15,Crossing:12,Finishing:12,FirstTouch:14,Technique:15},
-  mental:{Flair:16,Vision:13,OffBall:14,Decisions:12},
-  physical:{Pace:16,Acceleration:17,Agility:16,Stamina:13}}
+const players=[
+{id:1,name:"David Raya",pos:"GK",ovr:16,role:"Thủ môn kiến thiết"},
+{id:2,name:"Aaron Ramsdale",pos:"GK",ovr:14,role:"Thủ môn"},
+{id:3,name:"William Saliba",pos:"CB",ovr:17,role:"Trung vệ"},
+{id:4,name:"Gabriel Magalhães",pos:"CB",ovr:16,role:"Trung vệ"},
+{id:5,name:"Ben White",pos:"RB",ovr:15,role:"Hậu vệ biên"},
+{id:6,name:"Oleksandr Zinchenko",pos:"LB",ovr:14,role:"Hậu vệ bó trong"},
+{id:7,name:"Jurrien Timber",pos:"FB",ovr:15,role:"Hậu vệ đa năng"},
+{id:8,name:"Declan Rice",pos:"DM",ovr:18,role:"Tiền vệ trụ"},
+{id:9,name:"Martin Ødegaard",pos:"CM",ovr:18,role:"Tiền vệ kiến thiết"},
+{id:10,name:"Thomas Partey",pos:"DM",ovr:15,role:"Tiền vệ phòng ngự"},
+{id:11,name:"Kai Havertz",pos:"AM",ovr:16,role:"Tiền vệ tấn công"},
+{id:12,name:"Bukayo Saka",pos:"RW",ovr:18,role:"Tiền đạo cánh"},
+{id:13,name:"Gabriel Martinelli",pos:"LW",ovr:16,role:"Tiền đạo cánh"},
+{id:14,name:"Leandro Trossard",pos:"WF",ovr:16,role:"Tiền đạo đa năng"},
+{id:15,name:"Gabriel Jesus",pos:"ST",ovr:16,role:"Tiền đạo pressing"},
+{id:16,name:"Eddie Nketiah",pos:"ST",ovr:13,role:"Tiền đạo"},
+{id:17,name:"Emile Smith Rowe",pos:"AM",ovr:14,role:"Tiền vệ tấn công"},
+{id:18,name:"Fabio Vieira",pos:"AM",ovr:14,role:"Tiền vệ sáng tạo"},
+{id:19,name:"Jakub Kiwior",pos:"CB",ovr:14,role:"Trung vệ"},
+{id:20,name:"Takehiro Tomiyasu",pos:"FB",ovr:15,role:"Hậu vệ đa năng"}
 ];
-
-let players = loadPlayers();
-let clubName = localStorage.getItem("fml_club_name") || "FC Mẫu";
-let stadium = localStorage.getItem("fml_stadium") || "FML Stadium";
-
-function loadPlayers(){
- try{
-  const saved=localStorage.getItem("fml_players");
-  return saved ? JSON.parse(saved) : structuredClone(initialPlayers);
- }catch(e){return structuredClone(initialPlayers)}
+const formations={
+"4-3-3":[["LW","ST","RW"],["CM","CM","DM"],["LB","CB","CB","RB"],["GK"]],
+"4-2-3-1":[["ST"],["LW","AM","RW"],["DM","CM"],["LB","CB","CB","RB"],["GK"]],
+"4-4-2":[["ST","ST"],["LM","CM","CM","RM"],["LB","CB","CB","RB"],["GK"]],
+"3-5-2":[["ST","ST"],["LM","CM","AM","CM","RM"],["CB","CB","CB"],["GK"]],
+"4-1-4-1":[["ST"],["LW","CM","CM","RW"],["DM"],["LB","CB","CB","RB"],["GK"]]
+};
+const defaultSlots={"LW":13,"ST":15,"RW":12,"CM":9,"CM2":11,"DM":8,"LB":6,"CB":3,"CB2":4,"RB":5,"GK":1};
+let formation=localStorage.fmlFormation||"4-3-3";
+let assignments=JSON.parse(localStorage.fmlLineup||"null")||{...defaultSlots};
+let selectedSlot=null;
+const $=id=>document.getElementById(id);
+function slotKeys(rows){let counts={};return rows.map(row=>row.map(pos=>{counts[pos]=(counts[pos]||0)+1;return {pos,key:counts[pos]===1?pos:pos+counts[pos]}}))}
+function renderPitch(){
+ const rows=slotKeys(formations[formation]);$("pitchLines").innerHTML="";
+ rows.forEach(row=>{let line=document.createElement("div");line.className="line";row.forEach(s=>{let p=players.find(x=>x.id===assignments[s.key]);let b=document.createElement("button");b.className="slot"+(selectedSlot===s.key?" selected":"");b.innerHTML=`<small>${s.pos}</small><b>${p?p.name:"Chưa xếp"}</b>`;b.onclick=()=>{selectedSlot=s.key;$("selectedHint").textContent="Đang chọn vị trí: "+s.pos;renderPitch();renderSquadPlayers()};line.appendChild(b)});$("pitchLines").appendChild(line)});
 }
-function savePlayers(){
- localStorage.setItem("fml_players",JSON.stringify(players));
+function renderSquadPlayers(){
+ $("squadPlayers").innerHTML="";players.forEach(p=>{let b=document.createElement("button");b.className="player"+(Object.values(assignments).includes(p.id)?" chosen":"");b.innerHTML=`<b>${p.name}</b><small>${p.pos} · Chỉ số ${p.ovr} · ${p.role}</small>`;b.onclick=()=>{if(!selectedSlot){$("selectedHint").textContent="Hãy chạm một vị trí trên sân trước.";return}assignments[selectedSlot]=p.id;localStorage.fmlLineup=JSON.stringify(assignments);selectedSlot=null;$("selectedHint").textContent="Đã cập nhật đội hình.";renderPitch();renderSquadPlayers();renderBench()};$("squadPlayers").appendChild(b)});
 }
-function esc(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function positionName(pos){
- return ({
-  GK:"Thủ môn",RB:"Hậu vệ phải",LB:"Hậu vệ trái",CB:"Trung vệ",
-  DM:"Tiền vệ phòng ngự",CM:"Tiền vệ trung tâm",AM:"Tiền vệ công",
-  RW:"Tiền đạo phải",LW:"Tiền đạo trái",ST:"Tiền đạo cắm"
- })[pos]||pos;
-}
-function initials(name){
- return name.split(" ").slice(-2).map(x=>x[0]).join("").toUpperCase();
-}
-function average(key){
- return (players.reduce((s,p)=>s+p[key],0)/players.length).toFixed(1);
-}
-function playerRow(p){
- return `
- <div class="player-row" onclick="openProfile(${p.id})">
-  <div class="player-avatar">${initials(p.name)}</div>
-  <div class="player-info">
-   <strong>${esc(p.name)}</strong>
-   <small><span class="position">${p.pos}</span> · ${positionName(p.pos)} · #${p.number}</small>
-  </div>
-  <div class="rating">${p.ca}<small>CA · ${p.age} tuổi</small></div>
- </div>`;
-}
-function showPage(id,button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- window.scrollTo(0,0);
- if(id==="squad")renderSquad();
- if(id==="database")renderDatabase();
-}
-function renderDashboard(){
- document.getElementById("dashClub").textContent=clubName;
- document.getElementById("dashPlayers").textContent=players.length;
- document.getElementById("averageAge").textContent=average("age");
- document.getElementById("averageRating").textContent=average("ca");
- document.getElementById("topPlayers").innerHTML=
- [...players].sort((a,b)=>b.ca-a.ca).slice(0,3).map(playerRow).join("");
-}
-function renderSquad(){
- const starters=players.filter(p=>p.starter);
- const reserves=players.filter(p=>!p.starter);
- document.getElementById("starterCount").textContent=starters.length+" / 11";
- document.getElementById("reserveCount").textContent=reserves.length+" cầu thủ";
- document.getElementById("starters").innerHTML=starters.length?
-  starters.map(playerRow).join(""):'<div class="empty">Chưa có cầu thủ đá chính.</div>';
- document.getElementById("reserves").innerHTML=reserves.length?
-  reserves.map(playerRow).join(""):'<div class="empty">Không có cầu thủ dự bị.</div>';
-}
-function renderDatabase(){
- const query=document.getElementById("search").value.toLowerCase().trim();
- const filter=document.getElementById("positionFilter").value;
- const sort=document.getElementById("sortFilter").value;
- let result=players.filter(p=>{
-  const matchesName=p.name.toLowerCase().includes(query);
-  const group=filter==="ALL"||
-   (filter==="GK"&&p.pos==="GK")||
-   (filter==="DEF"&&["RB","LB","CB"].includes(p.pos))||
-   (filter==="MID"&&["DM","CM","AM"].includes(p.pos))||
-   (filter==="ATT"&&["RW","LW","ST"].includes(p.pos));
-  return matchesName&&group;
- });
- if(sort==="rating")result.sort((a,b)=>b.ca-a.ca);
- if(sort==="age")result.sort((a,b)=>a.age-b.age);
- if(sort==="name")result.sort((a,b)=>a.name.localeCompare(b.name));
- document.getElementById("databaseList").innerHTML=result.length?
-  result.map(playerRow).join(""):'<div class="empty">Không tìm thấy cầu thủ.</div>';
- document.getElementById("databaseCount").textContent=
-  "Hiển thị "+result.length+" / "+players.length+" cầu thủ";
-}
-function attributeSection(title,attributes){
- return `
- <div class="section-title"><h2>${title}</h2></div>
- <div class="attribute-grid">
- ${Object.entries(attributes).map(([name,value])=>`
-  <div class="attribute">
-   <div class="attribute-head"><span>${name}</span><span>${value}/20</span></div>
-   <div class="bar"><i style="width:${value*5}%"></i></div>
-  </div>`).join("")}
- </div>`;
-}
-function openProfile(id){
- const p=players.find(x=>x.id===id);
- if(!p)return;
- document.getElementById("profileContent").innerHTML=`
-  <div class="profile-top">
-   <div class="profile-avatar">${initials(p.name)}</div>
-   <div>
-    <h2>${esc(p.name)}</h2>
-    <div class="profile-meta">
-     ${positionName(p.pos)} · ${p.nation}<br>
-     Số áo ${p.number} · Chân thuận ${p.foot}
-    </div>
-   </div>
-  </div>
-  <div class="rating-summary">
-   <strong>${p.ca}</strong>
-   <small>Current Ability · CA / 20</small>
-   <div style="margin-top:10px;color:var(--muted);font-size:11px">
-    Tiềm năng: <b style="color:var(--gold)">${p.pa}/20</b>
-   </div>
-  </div>
-  <div class="section-title"><h2>Thông tin cá nhân</h2></div>
-  <div class="detail-grid">
-   <div class="detail"><small>TUỔI</small><strong>${p.age}</strong></div>
-   <div class="detail"><small>QUỐC TỊCH</small><strong>${p.nation}</strong></div>
-   <div class="detail"><small>THỂ LỰC</small><strong>${p.fitness}%</strong></div>
-   <div class="detail"><small>PHONG ĐỘ</small><strong>${p.form}/20</strong></div>
-   <div class="detail"><small>TINH THẦN</small><strong>${p.morale}/20</strong></div>
-   <div class="detail"><small>TRẠNG THÁI</small><strong>${p.starter?"Đá chính":"Dự bị"}</strong></div>
-  </div>
-  ${attributeSection("Kỹ thuật",p.tech)}
-  ${attributeSection("Tinh thần",p.mental)}
-  ${attributeSection("Thể chất",p.physical)}
-  <div class="section-title"><h2>Quản lý cầu thủ</h2></div>
-  <button class="btn primary" style="width:100%" onclick="toggleStarter(${p.id})">
-   ${p.starter?"Chuyển xuống dự bị":"Đưa vào đội hình chính"}
-  </button>
-  <div class="notice">CA là năng lực hiện tại. PA là tiềm năng giả lập.
-  Các chỉ số được thiết kế cho FML, không phải dữ liệu chính thức của Football Manager.</div>
- `;
- document.getElementById("playerModal").classList.add("show");
-}
-function closeProfile(){
- document.getElementById("playerModal").classList.remove("show");
-}
-function outsideClose(e){
- if(e.target.id==="playerModal")closeProfile();
-}
-function toggleStarter(id){
- const p=players.find(x=>x.id===id);
- if(!p)return;
- if(!p.starter && players.filter(x=>x.starter).length>=11){
-  alert("Đội hình chính đã đủ 11 cầu thủ. Hãy chuyển một cầu thủ khác xuống dự bị trước.");
-  return;
- }
- p.starter=!p.starter;
- savePlayers();
- renderAll();
- openProfile(id);
-}
-function saveClub(){
- const name=document.getElementById("clubNameInput").value.trim();
- const ground=document.getElementById("stadiumInput").value.trim();
- if(!name||!ground){alert("Vui lòng nhập đầy đủ thông tin.");return}
- clubName=name;
- stadium=ground;
- localStorage.setItem("fml_club_name",clubName);
- localStorage.setItem("fml_stadium",stadium);
- renderDashboard();
- alert("Đã lưu thông tin câu lạc bộ trên thiết bị này.");
-}
-function renderAll(){
- renderDashboard();
- renderSquad();
- renderDatabase();
-}
-document.getElementById("clubNameInput").value=clubName;
-document.getElementById("stadiumInput").value=stadium;
-renderAll();
+function renderBench(){let used=Object.values(assignments);$("bench").innerHTML="";players.filter(p=>!used.includes(p.id)).slice(0,9).forEach(p=>{let d=document.createElement("div");d.className="player";d.innerHTML=`<b>${p.name}</b><small>${p.pos} · ${p.ovr}</small>`;$("bench").appendChild(d)})}
+function renderAll(){ $("allPlayers").innerHTML="";players.forEach(p=>{let d=document.createElement("div");d.className="player";d.innerHTML=`<b>${p.name}</b><small>${p.pos} · ${p.ovr}/20 · ${p.role}</small>`;$("allPlayers").appendChild(d)})}
+$("formation").value=formation;$("formation").onchange=e=>{formation=e.target.value;localStorage.fmlFormation=formation;selectedSlot=null;renderPitch();renderSquadPlayers();renderBench()};
+$("autoFill").onclick=()=>{let pool=[...players].sort((a,b)=>b.ovr-a.ovr);let rows=slotKeys(formations[formation]);let used=new Set();rows.flat().forEach(s=>{let best=pool.find(p=>!used.has(p.id)&&positionFit(p.pos,s.pos));if(!best)best=pool.find(p=>!used.has(p.id));if(best){assignments[s.key]=best.id;used.add(best.id)}});localStorage.fmlLineup=JSON.stringify(assignments);renderPitch();renderSquadPlayers();renderBench();$("selectedHint").textContent="Đã tự xếp đội hình theo vị trí và chỉ số mẫu."};
+function positionFit(p,s){return p===s||p==="FB"&&(s==="LB"||s==="RB")||p==="WF"&&(s==="LW"||s==="RW")||p==="CB"&&s==="CB"||p==="CM"&&(s==="CM"||s==="DM"||s==="AM")||p==="DM"&&(s==="DM"||s==="CM")||p==="AM"&&(s==="AM"||s==="CM")||p==="ST"&&s==="ST"||p==="GK"&&s==="GK"||p==="RB"&&s==="RB"||p==="LB"&&s==="LB"||p==="RW"&&s==="RW"||p==="LW"&&s==="LW"}
+renderPitch();renderSquadPlayers();renderBench();renderAll();
+document.querySelectorAll("nav button").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");["squad","tactics","players"].forEach(id=>$(id).classList.toggle("hidden",id!==btn.dataset.tab))});
+const labels={mentality:["Rất phòng ngự","Phòng ngự","Cân bằng","Tấn công","Rất tấn công"],tempo:["Rất chậm","Chậm","Trung bình","Nhanh","Rất nhanh"],press:["Rất thấp","Thấp","Trung bình","Cao","Rất cao"],width:["Rất hẹp","Hẹp","Tiêu chuẩn","Rộng","Rất rộng"]};
+function updateLabels(){Object.keys(labels).forEach(id=>$(id+"Val").textContent=labels[id][Number($(id).value)-1])}
+["mentality","tempo","press","width"].forEach(id=>$(id).oninput=updateLabels);
+const tacticIds=["style","mentality","tempo","press","width","defline","build"];
+function loadTactics(){let t=JSON.parse(localStorage.fmlTactics||"null");if(t)tacticIds.forEach(id=>{if(t[id]!==undefined)$(id).value=t[id]});updateLabels()}
+loadTactics();
+$("saveTactics").onclick=()=>{let t={};tacticIds.forEach(id=>t[id]=$(id).value);localStorage.fmlTactics=JSON.stringify(t);$("saveStatus").textContent="Đã lưu chiến thuật trên thiết bị này."};
+$("resetTactics").onclick=()=>{localStorage.removeItem("fmlTactics");tacticIds.forEach(id=>{let el=$(id);el.value=el.type==="range"?3:el.options[0].value});updateLabels();$("saveStatus").textContent="Đã đặt lại thiết lập mặc định. Nhấn Lưu chiến thuật để lưu."};
 </script>
 </body>
 </html>
