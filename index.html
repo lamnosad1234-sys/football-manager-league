@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.5.1.2 | Online Lobby</title>
+<title>FML 0.5.2 | Online Lobby</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -37,7 +37,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.1.2</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.2</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -76,7 +76,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.5.1.2 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
+<div class="notice">FML 0.5.2 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -122,12 +122,11 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
   <p class="muted">Máy chủ: <span id="connectionState">Chưa kết nối</span></p>
 </div>
 <div class="card">
-  <h2>Phạm vi bản 0.5.1.2</h2>
+  <h2>Phạm vi bản 0.5.2</h2>
   <ul class="muted" style="padding-left:20px;margin-bottom:0">
-    <li>Tạo phòng bằng mã 6 ký tự.</li>
-    <li>Người thứ hai tham gia bằng mã phòng.</li>
-    <li>Hiển thị hai HLV, CLB và trạng thái sẵn sàng theo thời gian thực.</li>
-    <li>Phòng hoạt động khi người tạo vẫn đang kết nối.</li>
+    <li>Tối đa 2 HLV, do máy chủ kiểm soát.</li>
+    <li>Tải lại trang hoặc khóa màn hình vẫn giữ chỗ trong 10 phút.</li>
+    <li>Chủ phòng rời thì phòng đóng; khách rời thì trống chỗ.</li>
     <li>Chưa đồng bộ đội hình, chiến thuật hoặc diễn biến trận đấu.</li>
   </ul>
 </div>
@@ -248,9 +247,9 @@ function renderMatchResult(r){
  const hn=$("homeName").value.trim()||"Đội của bạn",an=$("awayName").value.trim()||"Đội khách";
  $("homeLabel").textContent=hn;$("awayLabel").textContent=an;$("score").textContent=`${r.hs} : ${r.as}`;$("matchState").textContent="Kết thúc · 90 phút";
  const items=[["Kiểm soát bóng",`${r.homePoss}%`,`${r.awayPoss}%`],["Cú sút",r.hshots,r.ashots],["Sút trúng đích",r.hot,r.aot],["Đường chuyền",r.hpasses,r.apasses],["Phạm lỗi",r.hfouls,r.afouls]];
- $("matchStats").innerHTML=items.map(x=>`<div class="statbox"><small>${x[0]}</small><div class="row"><b>${x[1]}</b><b>${x[2]}</b></div><small>${hn} · ${an}</small></div>`).join("");
+ $("matchStats").innerHTML=items.map(x=>`<div class="statbox"><small>${x[0]}</small><div class="row"><b>${x[1]}</b><b>${x[2]}</b></div><small>${escapeHTML(hn)} · ${escapeHTML(an)}</small></div>`).join("");
  let verdict=r.hs>r.as?`${hn} giành chiến thắng.`:r.hs<r.as?`${an} giành chiến thắng.`:"Hai đội hòa nhau.";
- $("matchSummary").innerHTML=`<div class="summaryline"><b>${verdict}</b></div><div class="summaryline">Sức mạnh đội hình của bạn: ${r.home.average.toFixed(1)}/20.</div><div class="summaryline">Chỉ số tấn công / tuyến giữa / phòng ngự: ${r.home.attack.toFixed(1)} / ${r.home.midfield.toFixed(1)} / ${r.home.defence.toFixed(1)}.</div><div class="summaryline">Tác động chiến thuật: tấn công ${r.ht.attack.toFixed(1)}, phòng ngự ${r.ht.defence.toFixed(1)}, kiểm soát ${r.ht.control.toFixed(1)}.</div><div class="summaryline muted">Đối thủ hiện dùng đội hình tham chiếu được tạo tự động. Kết quả có yếu tố ngẫu nhiên và chỉ phục vụ kiểm thử engine, chưa đại diện cho cân bằng thi đấu cuối cùng.</div>`;
+ $("matchSummary").innerHTML=`<div class="summaryline"><b>${escapeHTML(verdict)}</b></div><div class="summaryline">Sức mạnh đội hình của bạn: ${r.home.average.toFixed(1)}/20.</div><div class="summaryline">Chỉ số tấn công / tuyến giữa / phòng ngự: ${r.home.attack.toFixed(1)} / ${r.home.midfield.toFixed(1)} / ${r.home.defence.toFixed(1)}.</div><div class="summaryline">Tác động chiến thuật: tấn công ${r.ht.attack.toFixed(1)}, phòng ngự ${r.ht.defence.toFixed(1)}, kiểm soát ${r.ht.control.toFixed(1)}.</div><div class="summaryline muted">Đối thủ hiện dùng đội hình tham chiếu được tạo tự động. Kết quả có yếu tố ngẫu nhiên và chỉ phục vụ kiểm thử engine, chưa đại diện cho cân bằng thi đấu cuối cùng.</div>`;
 }
 
 function readMatchHistory(){
@@ -262,7 +261,7 @@ function renderMatchHistory(){
  host.innerHTML=history.map((m,i)=>`<div class="history-item">
   <div class="row"><div style="min-width:0;flex:1"><b>${escapeHTML(m.homeName)}</b> <span class="muted">vs</span> <b>${escapeHTML(m.awayName)}</b></div><div class="history-score">${m.hs} : ${m.as}</div></div>
   <div class="history-meta">${escapeHTML(m.date)} · ${escapeHTML(m.formation||"Đội hình")} · ${m.homePoss}% kiểm soát bóng · ${m.hshots}-${m.ashots} cú sút</div>
-  <div class="history-meta">${m.verdict}</div>
+  <div class="history-meta">${escapeHTML(m.verdict)}</div>
  </div>`).join("");
 }
 function escapeHTML(value){
@@ -327,116 +326,155 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 (()=>{
   const $ = id => document.getElementById(id);
   // Publishable key được phép công khai. KHÔNG BAO GIỜ đặt secret / service_role key ở đây.
   const SUPABASE_URL = "https://glkjnlispbtwqsonexnd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_ni_ey3bPJnAA6n8r5tFP3Q_siKwALfO";
-  const savedProfile = JSON.parse(localStorage.getItem("fmlCoachProfile") || "null");
-  if(savedProfile){ $("coachName").value=savedProfile.coach==="HLV chưa đặt tên"?"":savedProfile.coach||""; $("clubName").value=savedProfile.club==="CLB chưa đặt tên"?"":savedProfile.club||""; }
+  const ERR = {
+    NOT_FOUND: "Mã phòng không tồn tại hoặc phòng đã đóng.",
+    FULL: "Phòng đã đủ 2 HLV.",
+    TOO_MANY: "Bạn thử sai quá nhiều lần. Đợi 10 phút rồi thử lại."
+  };
+  let client=null, channel=null, channelRoom=null, room=null, online=null, busy=false, seq=0;
 
-  let client=null, channel=null, roomCode=null, myRole=null, myId=localStorage.getItem("fmlPlayerId");
-  if(!myId){ myId=(crypto.randomUUID?crypto.randomUUID():("p"+Date.now()+Math.random().toString(36).slice(2))); localStorage.setItem("fmlPlayerId",myId); }
-  let ready=false, peerList={};
+  try{
+    const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");
+    if(p){ $("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||""; $("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||""; }
+  }catch(e){}
 
-  function msg(s){ $("roomMessage").textContent=s; }
+  const msg = s => { $("roomMessage").textContent=s; };
+  const setStatus = s => { $("connectionState").textContent=s; };
   function profile(){
     const coach=$("coachName").value.trim(), club=$("clubName").value.trim();
-    localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}));
-    return {coach:coach||"HLV chưa đặt tên",club:club||"CLB chưa đặt tên"};
+    try{ localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club})); }catch(e){}
+    return {p_coach:coach, p_club:club};
   }
-  function setStatus(s){ $("connectionState").textContent=s; }
-  function updateButtons(active){
-    $("toggleReady").disabled=!active;
-    $("leaveRoom").disabled=!active;
-    $("copyRoomCode").disabled=!roomCode;
+  function friendly(e){
+    const t=String((e&&(e.code+" "+e.message))||e);
+    if(/anonymous/i.test(t)) return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";
+    if(/PGRST202|schema cache|does not exist/i.test(t)) return "Supabase chưa có hàm của bản 0.5.2. Hãy chạy tệp SQL.";
+    if(/rate limit|429/i.test(t)) return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";
+    return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")";
   }
-  function renderPeers(){
-    const list=Object.values(peerList);
-    const host=list.find(p=>p.role==="host");
-    const guest=list.find(p=>p.role==="guest");
-    $("roomHost").textContent=host?`${host.coach} · ${host.club}${host.ready?" ✓":""}`:"Đang chờ HLV chủ phòng";
-    $("roomGuest").textContent=guest?`${guest.coach} · ${guest.club}${guest.ready?" ✓":""}`:"Đang chờ đối thủ";
-    $("roomStatus").textContent=list.length>=2?"Đủ 2 HLV":"Đang chờ";
-    $("roomCodeLabel").textContent=roomCode?`MÃ PHÒNG: ${roomCode}`:"Mã phòng sẽ xuất hiện tại đây";
-    if(list.length>=2) msg("Hai HLV đã vào phòng. Khi cả hai sẵn sàng, bước tiếp theo sẽ là đồng bộ đội hình.");
-  }
-  function refreshPresence(){
-    if(!channel) return;
-    const state=channel.presenceState(); peerList={};
-    Object.values(state).forEach(arr=>(arr||[]).forEach(p=>{if(p.playerId)peerList[p.playerId]=p;}));
-    renderPeers();
-  }
-  async function connect(){
-    if(!window.supabase||!window.supabase.createClient) throw new Error("Không tải được thư viện kết nối. Hãy kiểm tra mạng rồi tải lại trang.");
+  function getClient(){
+    if(!window.supabase||!window.supabase.createClient) throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");
     if(!client) client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     return client;
   }
-  async function exitRoom(){
-    const old=channel;channel=null;
-    if(old&&client){await client.removeChannel(old);setStatus("Đã rời phòng");}
-    roomCode=null;myRole=null;ready=false;peerList={};
-    $("roomStatus").textContent="Chưa có phòng";$("roomHost").textContent="HLV chủ phòng";$("roomGuest").textContent="Đang chờ";
-    $("roomCodeLabel").textContent="Mã phòng sẽ xuất hiện tại đây";$("toggleReady").textContent="Sẵn sàng";
-    updateButtons(false);msg("Bạn đã rời phòng.");
+  async function session(){
+    const {data,error}=await getClient().auth.getSession();
+    if(error) throw error;
+    return data.session;
   }
-  async function openRoom(code,role){
-    await connect();
-    if(channel) await exitRoom();
-    roomCode=code;myRole=role;ready=false;
-    channel=client.channel("fml-room-"+code,{config:{presence:{key:myId},broadcast:{self:false}}});
-    channel.on("presence",{event:"sync"},refreshPresence);
-    channel.on("broadcast",{event:"lobby_update"},({payload})=>{
-      if(payload&&payload.playerId!==myId) msg(`${payload.coach||"Đối thủ"} đã cập nhật trạng thái phòng.`);
-    });
-    const current=channel;
-    setStatus("Đang kết nối…");
-    channel.subscribe(async status=>{
-      if(channel!==current) return;
-      if(status==="SUBSCRIBED"){
-        const p=profile();
-        await channel.track({playerId:myId,role:myRole,coach:p.coach,club:p.club,ready,joinedAt:Date.now()});
-        setStatus("Đã kết nối");
-        $("roomStatus").textContent="Đã kết nối";
-        $("roomCodeLabel").textContent="MÃ PHÒNG: "+roomCode;
-        updateButtons(true);refreshPresence();
-        msg(role==="host"?"Đã tạo phòng. Gửi mã cho đối thủ.":"Đã tham gia phòng. Đang đồng bộ danh sách HLV.");
-      }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
-        setStatus("Mất kết nối");msg("Kết nối phòng gặp lỗi hoặc bị ngắt. Hãy thử tải lại và tham gia lại bằng mã phòng.");
-      }
-    });
+  async function rpc(name,args){
+    if(!await session()){
+      const {error}=await client.auth.signInAnonymously();
+      if(error) throw error;
+    }
+    const {data,error}=await client.rpc(name,args);
+    if(error) throw error;
+    return data;
   }
-  $("createRoom").addEventListener("click",async()=>{
+
+  function render(){
+    const members=(room&&room.members)||[];
+    const label=(side,empty)=>{
+      const m=members.find(x=>x.side===side);
+      if(!m) return empty;
+      const away=!m.me && online && !online[m.uid] ? " (đang vắng)" : "";
+      return `${m.coach||"HLV chưa đặt tên"} · ${m.club||"CLB chưa đặt tên"}${m.ready?" ✓":""}${m.me?" (bạn)":""}${away}`;
+    };
+    const me=members.find(m=>m.me);
+    $("roomHost").textContent=label("home",room?"Đang chờ HLV chủ phòng":"HLV chủ phòng");
+    $("roomGuest").textContent=label("away",room?"Đang chờ đối thủ":"Đang chờ");
+    $("roomStatus").textContent=!room?"Chưa có phòng":members.length<2?"Đang chờ":members.every(m=>m.ready)?"Cả hai sẵn sàng":"Đủ 2 HLV";
+    $("roomCodeLabel").textContent=room?"MÃ PHÒNG: "+room.code:"Mã phòng sẽ xuất hiện tại đây";
+    $("createRoom").disabled=$("joinRoom").disabled=busy||!!room;
+    $("toggleReady").disabled=$("leaveRoom").disabled=busy||!room;
+    $("copyRoomCode").disabled=!room;
+    $("toggleReady").textContent=me&&me.ready?"Hủy sẵn sàng":"Sẵn sàng";
+  }
+
+  function drop(){
+    if(channel) client.removeChannel(channel);
+    channel=null; channelRoom=null; online=null;
+  }
+  async function listen(id){
+    if(channelRoom===id) return;
+    drop(); channelRoom=id;
+    const s=await session();
+    await client.realtime.setAuth();
+    if(channelRoom!==id||!s) return;
+    const ch=client.channel("room:"+id,{config:{private:true,presence:{key:s.user.id}}});
+    channel=ch;
+    ch.on("presence",{event:"sync"},()=>{ if(channel!==ch)return; online=ch.presenceState(); render(); })
+      .on("broadcast",{event:"changed"},()=>refresh())
+      .subscribe(async status=>{
+        if(channel!==ch) return;
+        if(status==="SUBSCRIBED"){ setStatus("Đã kết nối"); await ch.track({at:Date.now()}); refresh(); }
+        else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){ online=null; setStatus("Kênh trực tiếp gián đoạn, vẫn cập nhật mỗi 10 giây"); }
+      });
+  }
+  function close(text){
+    drop(); room=null; setStatus("Chưa kết nối phòng"); msg(text); render();
+  }
+  function apply(state){
+    room=state; render();
+    const full=state.members.length>1;
+    msg(!full?"Gửi mã phòng cho đối thủ.":state.members.every(m=>m.ready)?"Cả hai đã sẵn sàng. Đồng bộ trận đấu sẽ có ở bản sau.":"Hai HLV đã vào phòng.");
+    listen(state.room_id).catch(e=>{ channelRoom=null; setStatus(friendly(e)); });
+  }
+
+  // Đọc trạng thái thật từ database; cũng là tín hiệu "tôi còn ở đây"
+  async function refresh(){
+    if(busy) return;
+    const n=++seq;
     try{
-      const code=Math.random().toString(36).slice(2,8).toUpperCase();
-      await openRoom(code,"host");
-    }catch(e){msg(e.message);}
-  });
-  $("joinRoom").addEventListener("click",async()=>{
+      if(!await session()) return;
+      const s=await rpc("get_my_room");
+      if(n!==seq) return;
+      if(s.ok){ apply(s); if(!channel||channel.state==="joined") setStatus("Đã kết nối"); }
+      else if(room) close("Phòng đã đóng hoặc bạn không còn trong phòng.");
+    }catch(e){ if(n===seq&&room) setStatus("Mất kết nối, đang thử lại…"); }
+  }
+  async function act(name,args){
+    if(busy) return;
+    busy=true; seq++; render(); msg("Đang xử lý…");
+    try{
+      const s=await rpc(name,args);
+      busy=false;
+      if(name==="leave_room") close("Bạn đã rời phòng.");
+      else if(s.ok) apply(s);
+      else if(s.error==="NO_ROOM") close("Phòng đã đóng hoặc bạn không còn trong phòng.");
+      else { msg(ERR[s.error]||s.error); render(); }
+    }catch(e){ busy=false; msg(friendly(e)); render(); }
+  }
+
+  $("createRoom").onclick=()=>act("create_room",profile());
+  $("joinRoom").onclick=()=>{
     const code=$("joinCode").value.trim().toUpperCase();
-    if(!/^[A-Z0-9]{6}$/.test(code)){msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số.");return;}
-    try{await openRoom(code,"guest");}catch(e){msg(e.message);}
-  });
-  $("toggleReady").addEventListener("click",async()=>{
-    if(!channel)return;
-    ready=!ready;const p=profile();
-    try{
-      await channel.track({playerId:myId,role:myRole,coach:p.coach,club:p.club,ready,joinedAt:Date.now()});
-      $("toggleReady").textContent=ready?"Hủy sẵn sàng":"Sẵn sàng";
-      await channel.send({type:"broadcast",event:"lobby_update",payload:{playerId:myId,coach:p.coach,ready}});
-      refreshPresence();
-    }catch(e){msg("Không cập nhật được trạng thái: "+e.message);}
-  });
-  $("leaveRoom").addEventListener("click",exitRoom);
-  $("copyRoomCode").addEventListener("click",()=>{
-    if(!roomCode)return;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(roomCode).then(()=>msg("Đã sao chép mã phòng "+roomCode)).catch(()=>msg("Mã phòng: "+roomCode));}
-    else msg("Mã phòng: "+roomCode);
-  });
-  window.addEventListener("beforeunload",()=>{if(channel&&client)client.removeChannel(channel);});
-  updateButtons(false);
+    if(!/^[A-Z0-9]{6}$/.test(code)){ msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số."); return; }
+    act("join_room",{p_code:code,...profile()});
+  };
+  $("toggleReady").onclick=()=>{
+    const me=room&&room.members.find(m=>m.me);
+    if(me) act("set_ready",{p_ready:!me.ready,...profile()});
+  };
+  $("leaveRoom").onclick=()=>act("leave_room");
+  $("copyRoomCode").onclick=()=>{
+    if(!room) return;
+    const show=()=>msg("Mã phòng: "+room.code);
+    if(navigator.clipboard) navigator.clipboard.writeText(room.code).then(()=>msg("Đã sao chép mã phòng "+room.code)).catch(show);
+    else show();
+  };
+  setInterval(()=>{ if(!document.hidden) refresh(); },10000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
+  window.addEventListener("online",refresh);
+  render();
+  refresh(); // khôi phục phòng sau khi tải lại
 })();
 </script>
 
