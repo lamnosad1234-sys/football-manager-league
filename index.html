@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>FML 0.5.5 | Online Tactics</title>
+<title>FML 0.6.0 | Multiplayer Match</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -35,6 +35,15 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 .history-empty{padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
 
 .confirmation{border:1px solid #37624f;background:#10251e;border-radius:14px;padding:13px;margin-top:12px}
+.live-match{border:1px solid #37624f;background:#10251e;border-radius:14px;padding:13px;margin-top:12px}
+.live-match .scoreboard{margin-top:8px;background:#0b171f}
+.live-match .score{font-size:40px}
+.live-clock{font-size:34px;font-weight:950;color:var(--green);font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+.live-phase{text-align:center;color:var(--muted);font-size:13px;font-weight:800}
+.event-feed{display:flex;flex-direction:column;gap:7px;margin-top:12px;max-height:300px;overflow:auto}
+.event-item{background:#0e1921;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.event-minute{color:var(--green);font-weight:900;min-width:35px;font-variant-numeric:tabular-nums}
+.event-item.goal{border-color:#3b7957;background:#10271d}.disconnect-alert{margin-top:10px;background:#392d18;color:#ffe0a0;border:1px solid #775d2b;padding:10px;border-radius:10px;font-size:13px}
 .confirm-clock{font-size:30px;font-weight:950;color:var(--green);font-variant-numeric:tabular-nums}
 .confirmation h3{font-size:18px;line-height:1.3;font-weight:850;color:#eaf5f0;margin:18px 0 10px}.confirmation .role-list{display:grid;grid-template-columns:1fr;gap:9px}.confirmation .role-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,1fr);gap:10px;align-items:center;background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:10px}.confirmation .role-row strong{font-size:15px;line-height:1.35}.confirmation #confirmationDuties>div{min-width:0;background:#0e1921;border:1px solid var(--line);border-radius:10px;padding:10px}.confirmation #confirmationDuties label{font-size:15px;font-weight:800;color:#eaf5f0}.confirmation #confirmationRoles select,.confirmation #confirmationDuties select,.confirmation #confirmFormation{width:100%;min-height:46px;padding:10px 12px;font-size:16px;line-height:1.3;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.confirmation select:disabled{opacity:.68}.confirm-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 @media(max-width:560px){.confirmation .role-row{grid-template-columns:1fr;gap:7px}.confirmation #confirmationDuties{grid-template-columns:1fr}.confirmation #confirmationRoles select,.confirmation #confirmationDuties select,.confirmation #confirmFormation{font-size:16px;min-height:48px}}
@@ -44,7 +53,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.5a</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.6.0</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
@@ -63,7 +72,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <div class="card"><h2>Đội hình dự bị</h2><div id="bench" class="playerlist"></div></div>
 </section>
 <section id="tactics" class="hidden">
-<div class="card"><h2>Thiết lập chiến thuật</h2><div class="notice">Các thiết lập hiện được lưu trên thiết bị này. Engine trận đấu sẽ sử dụng chúng ở phiên bản 0.4.</div>
+<div class="card"><h2>Thiết lập chiến thuật</h2><div class="notice">Các thiết lập được lưu trên thiết bị; khi lưu đội hình trong phòng online, chiến thuật sẽ được đồng bộ lên máy chủ.</div>
 <div class="field"><label for="style">Phong cách chơi</label><select id="style" style="width:100%"><option value="possession">Kiểm soát bóng</option><option value="counter">Phản công nhanh</option><option value="gegen">Gegenpressing</option><option value="direct">Chơi trực diện</option><option value="balanced">Cân bằng</option></select></div>
 <div class="field"><label for="mentality">Tâm thế <span id="mentalityVal">Cân bằng</span></label><input id="mentality" type="range" min="1" max="5" value="3"></div>
 <div class="field"><label for="tempo">Nhịp độ <span id="tempoVal">Trung bình</span></label><input id="tempo" type="range" min="1" max="5" value="3"></div>
@@ -82,7 +91,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.5.5 · Hai HLV xác nhận chiến thuật trong 60 giây trước khi chuyển sang trạng thái trận online chung.</div>
+<div class="notice">FML 0.6.0 · Hai HLV cùng thi đấu trong trận online 9 phút.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -141,27 +150,37 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
   </div>
   <div id="onlineMatchState" class="notice" style="margin-top:10px">Trận đấu chưa được tạo.</div>
   <div id="tacticalConfirmation" class="confirmation hidden">
-    <div class="row"><div><h2 style="margin:0">Xác nhận chiến thuật cuối cùng</h2><div class="muted">Hai HLV có 60 giây để chốt phương án trước trận.</div></div><div id="confirmationClock" class="confirm-clock">60</div></div>
+    <div class="row"><div><h2 id="confirmationTitle" style="margin:0">Xác nhận chiến thuật cuối cùng</h2><div id="confirmationIntro" class="muted">Hai HLV có 60 giây để chốt phương án trước trận.</div></div><div id="confirmationClock" class="confirm-clock">60</div></div>
     <div class="field"><label for="confirmFormation">Sơ đồ chiến thuật</label><select id="confirmFormation" style="width:100%"><option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>3-5-2</option><option>4-1-4-1</option></select></div>
     <h3>Vai trò cầu thủ</h3><div id="confirmationRoles" class="role-list"></div>
     <h3 style="margin-top:13px">Phân công trong trận</h3><div id="confirmationDuties" class="grid2"></div>
-    <div class="row" style="margin-top:13px"><button class="secondary" id="saveConfirmation">Lưu lựa chọn</button><button class="primary" id="confirmReady">Sẵn sàng vào trận</button></div>
+    <div class="row" style="margin-top:13px"><button class="secondary hidden" id="openHalfTactics">Điều chỉnh chiến thuật đội bóng</button><button class="secondary" id="saveConfirmation">Lưu lựa chọn</button><button class="primary" id="confirmReady">Sẵn sàng vào trận</button></div>
     <p class="muted" id="confirmationMessage" aria-live="polite">Chỉnh sửa chiến thuật rồi lưu hoặc xác nhận sẵn sàng.</p>
   </div>
-  <div id="liveMatchPlaceholder" class="notice hidden" style="margin-top:10px">Cả hai chiến thuật đã được chốt. Giai đoạn trận đấu online sẽ được triển khai trong Multiplayer Match Engine.</div>
+  <div id="liveMatchPlaceholder" class="notice hidden" style="margin-top:10px">Đang chuẩn bị trận đấu…</div>
+  <div id="liveMatchPanel" class="live-match hidden">
+    <div class="row"><h2 style="margin:0">Trận đấu trực tuyến</h2><span id="liveMatchStatus" class="version">Đang thi đấu</span></div>
+    <div class="scoreboard"><div class="teamname" id="liveHomeName">Đội nhà</div><div class="score" id="liveScore">0 : 0</div><div class="teamname" id="liveAwayName">Đội khách</div><div class="matchstate" id="liveMatchPhase">Hiệp 1</div></div>
+    <div id="liveClock" class="live-clock">00'</div>
+    <div id="disconnectNotice" class="disconnect-alert hidden" aria-live="polite"></div>
+    <div id="liveMatchResult" class="notice hidden" style="margin-top:10px"></div>
+    <h3 style="margin-top:14px">Diễn biến trận đấu</h3>
+    <div id="liveEventFeed" class="event-feed"><div class="muted">Trận đấu sắp bắt đầu…</div></div>
+    <p class="muted" style="margin:12px 0 0">Trận đấu đã bắt đầu: không có chức năng rời trận. Nếu mất kết nối, bạn có 30 giây để quay lại.</p>
+  </div>
 </div>
-<div class="card">
-  <h2>Phòng online · FML 0.5.5</h2>
+<div class="card" id="onlineRulesCard">
+  <h2>Phòng online · FML 0.6.0</h2>
   <ul class="muted" style="padding-left:20px;margin-bottom:0">
     <li>Tối đa 2 HLV, do máy chủ kiểm soát.</li>
-    <li>Tải lại trang hoặc khóa màn hình vẫn giữ chỗ trong 10 phút.</li>
-    <li>Chủ phòng rời thì phòng đóng; khách rời thì trống chỗ.</li>
+    <li>Trong trận, heartbeat máy chủ giám sát kết nối; quá thời gian khôi phục 30 giây sẽ xử thua.</li>
+    <li>Không có nút rời trận sau khi trận đấu bắt đầu.</li>
     <li>Đồng bộ snapshot đội hình và chiến thuật của hai HLV.</li>
     <li>Ready khóa chỉnh sửa; chỉ chủ phòng được bắt đầu khi cả hai đã sẵn sàng.</li>
     <li>Rời phòng trước khi engine online chạy sẽ hủy phiên chuẩn bị.</li>
-    <li>Host bắt đầu sẽ mở giai đoạn xác nhận chiến thuật 60 giây; cả hai Ready lần hai thì chuyển sang trạng thái trận.</li>
-    <li>Hết giờ theo mốc máy chủ sẽ tự chốt chiến thuật đã lưu gần nhất.</li>
-    <li>Multiplayer Match Engine trực tiếp chưa được bật trong bản này.</li>
+    <li>Hai hiệp, mỗi hiệp 4 phút 30 giây ngoài đời (45 phút trong game), chưa tính bù giờ.</li>
+    <li>Nghỉ giữa hiệp tối đa 60 giây để hai HLV điều chỉnh chiến thuật; Ready cả hai thì đá tiếp ngay.</li>
+    <li>Đồng hồ, diễn biến, tỷ số và kết quả được máy chủ quyết định và đồng bộ cho cả hai HLV.</li>
   </ul>
 </div>
 </section>
@@ -381,14 +400,14 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
     NO_SETUP:"Hãy lưu đội hình và chiến thuật trước khi Ready.", HOST_ONLY:"Chỉ host được bắt đầu trận đấu.",
     NOT_READY:"Cần đủ 2 HLV, cả hai Ready và có snapshot đội hình.",
     INVALID_SETUP:"Thiết lập đội hình hoặc chiến thuật không hợp lệ.", INVALID_LINEUP:"Đội hình có cầu thủ trùng hoặc dữ liệu không hợp lệ.",
-    MATCH_STARTED:"Phiên trận đã được tạo; không thể thay đổi thiết lập.", NO_ROOM:"Bạn không còn ở trong phòng.", NO_MATCH:"Chưa có phiên trận.", CONFIRMATION_CLOSED:"Thời gian xác nhận chiến thuật đã kết thúc."
+    MATCH_STARTED:"Phiên trận đã được tạo; không thể thay đổi thiết lập.", NO_ROOM:"Bạn không còn ở trong phòng.", NO_MATCH:"Chưa có phiên trận.", CONFIRMATION_CLOSED:"Thời gian xác nhận chiến thuật đã kết thúc.", MATCH_IN_PROGRESS:"Trận đấu đã bắt đầu. Bạn không thể rời trận."
   };
   let client=null,channel=null,channelRoom=null,room=null,online=null,busy=false,seq=0;
   let confirmationRoles={},confirmationDuties={captain:null,penalty:null,free_kick:null,corner_left:null,corner_right:null,wall:null},confirmationLoadedFor=null,confirmationFormation="4-3-3",serverOffsetMs=0;
   try{const p=JSON.parse(localStorage.getItem("fmlCoachProfile")||"null");if(p){$("coachName").value=p.coach==="HLV chưa đặt tên"?"":p.coach||"";$("clubName").value=p.club==="CLB chưa đặt tên"?"":p.club||"";}}catch(e){}
   const msg=s=>{$("roomMessage").textContent=s}; const setupMsg=s=>{$("setupMessage").textContent=s}; const setStatus=s=>{$("connectionState").textContent=s};
   function profile(){const coach=$("coachName").value.trim(),club=$("clubName").value.trim();try{localStorage.setItem("fmlCoachProfile",JSON.stringify({coach,club}))}catch(e){}return {p_coach:coach,p_club:club}}
-  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có hàm của bản 0.5.5. Hãy chạy migration SQL 0.5.5.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
+  function friendly(e){const t=String((e&&(e.code+" "+e.message))||e);if(/anonymous/i.test(t))return "Supabase chưa bật đăng nhập ẩn danh (Anonymous sign-ins).";if(/PGRST202|schema cache|does not exist/i.test(t))return "Supabase chưa có hàm của bản 0.6.0. Hãy chạy migration SQL 0.6.0.";if(/rate limit|429/i.test(t))return "Thử quá nhiều lần. Đợi một lúc rồi thử lại.";return "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại. ("+((e&&e.message)||t)+")"}
   function getClient(){if(!window.supabase||!window.supabase.createClient)throw new Error("Không tải được thư viện kết nối. Hãy tải lại trang.");if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return client}
   async function session(){const {data,error}=await getClient().auth.getSession();if(error)throw error;return data.session}
   async function rpc(name,args){if(!await session()){const {error}=await client.auth.signInAnonymously();if(error)throw error}const {data,error}=await client.rpc(name,args||{});if(error)throw error;return data}
@@ -398,43 +417,108 @@ renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
   function selectedPlayers(){return [...new Set(Object.values(currentLineup()).map(Number))].map(id=>players.find(p=>p.id===id)).filter(Boolean)}
   function confirmationLineup(){const ids=selectedPlayers().map(p=>p.id),slots=slotKeys(formations[confirmationFormation]).flat(),out={};const used=new Set();slots.forEach(slot=>{let id=ids.find(pid=>!used.has(pid)&&positionFit((players.find(p=>p.id===pid)||{}).pos,slot.pos));if(id===undefined)id=ids.find(pid=>!used.has(pid));if(id!==undefined){out[slot.key]=id;used.add(id)}});return out}
   function confirmationPlayers(){const lineup=confirmationLineup(),slotMap=new Map(slotKeys(formations[confirmationFormation]).flat().map(s=>[s.key,s.pos]));return Object.entries(lineup).map(([slot,id])=>({player:players.find(p=>p.id===Number(id)),slotPos:slotMap.get(slot)})).filter(x=>x.player)}
-  function renderConfirmation(){const box=$("tacticalConfirmation"),live=$("liveMatchPlaceholder"),m=room&&room.match;if(!m){box.classList.add("hidden");live.classList.add("hidden");return}const phase=m.phase||((m.state||{}).phase)||"created";if(phase==="live"){box.classList.add("hidden");live.classList.remove("hidden");return}live.classList.add("hidden");box.classList.remove("hidden");const state=m.state||{};const self=me(),side=self&&self.side;const ready=!!state[side+"_ready"];const deadline=Date.parse(state.confirmation_deadline||m.confirmation_deadline||"");const remain=Math.max(0,Math.ceil((deadline-(Date.now()+serverOffsetMs))/1000));$("confirmationClock").textContent=String(remain);$("confirmationMessage").textContent=ready?"Bạn đã xác nhận. Đang chờ đối thủ hoặc hết giờ.":"Bạn có thể chỉnh sửa, lưu lựa chọn và sẵn sàng bất cứ lúc nào.";
-    const snap=state[side+"_final_setup"]||{};if(confirmationLoadedFor!==m.id){confirmationLoadedFor=m.id;confirmationFormation=snap.formation||mySetup()?.formation||formation;confirmationRoles={...(snap.roles||{})};confirmationDuties={captain:null,penalty:null,free_kick:null,corner_left:null,corner_right:null,wall:null,...(snap.duties||{})};}
-    $("confirmFormation").value=confirmationFormation;
-    const assigned=confirmationPlayers();const validIds=new Set(assigned.map(x=>String(x.player.id)));Object.keys(confirmationRoles).forEach(id=>{if(!validIds.has(id))delete confirmationRoles[id]});
-    // Rebuild native selects only when their actual structure changes. The old implementation
-    // rebuilt them on every 250ms clock tick and every poll, closing open menus on iOS/Android/PC.
-    const structureKey=JSON.stringify({match:m.id,side,phase,ready,formation:confirmationFormation,players:assigned.map(x=>[x.player.id,x.player.name,x.slotPos]),duties:Object.keys(dutyLabels)});
-    const controls=$("confirmationRoles");
-    if(controls.dataset.structureKey!==structureKey){
-      controls.dataset.structureKey=structureKey;controls.innerHTML="";
-      assigned.forEach(({player:p,slotPos})=>{const row=document.createElement("div");row.className="role-row";const name=document.createElement("strong");name.textContent=p.name+" · "+slotPos;const sel=document.createElement("select");sel.setAttribute("aria-label","Vai trò của "+p.name);const options=roleCatalog[slotPos]||roleCatalog[p.pos]||["Balanced Role"];options.forEach(r=>{const o=document.createElement("option");o.value=r;o.textContent=r;sel.appendChild(o)});if(!options.includes(confirmationRoles[String(p.id)]))confirmationRoles[String(p.id)]=options[0];sel.value=confirmationRoles[String(p.id)];sel.addEventListener("change",()=>{confirmationRoles[String(p.id)]=sel.value});sel.disabled=ready;row.append(name,sel);controls.appendChild(row)});
-      const duties=$("confirmationDuties");duties.innerHTML="";Object.entries(dutyLabels).forEach(([key,label])=>{const wrap=document.createElement("div");const l=document.createElement("label");l.textContent=label;l.style.display="block";l.style.marginBottom="7px";const sel=document.createElement("select");sel.setAttribute("aria-label",label);const none=document.createElement("option");none.value="";none.textContent="Chưa phân công";sel.appendChild(none);assigned.forEach(({player:p})=>{const o=document.createElement("option");o.value=String(p.id);o.textContent=p.name;sel.appendChild(o)});if(confirmationDuties[key]&&!validIds.has(String(confirmationDuties[key])))confirmationDuties[key]=null;sel.value=confirmationDuties[key]||"";sel.addEventListener("change",()=>{confirmationDuties[key]=sel.value||null});sel.disabled=ready;wrap.append(l,sel);duties.appendChild(wrap)});
-    }
-    $("confirmFormation").disabled=ready;$("saveConfirmation").disabled=ready||remain<=0;$("confirmReady").disabled=remain<=0;$("confirmReady").textContent=ready?"Hủy sẵn sàng":"Sẵn sàng vào trận";
+  function sideMember(side){return room&&(room.members||[]).find(m=>m.side===side)}
+  function sideName(side){const m=sideMember(side);return (m&&m.club)|| (side==='home'?'Đội nhà':'Đội khách')}
+  function updateConfirmationClock(){
+    if(!room||!room.match)return;
+    const state=room.match.state||{},phase=room.match.phase||state.phase;
+    if(phase!=='tactical_confirmation'&&phase!=='halftime')return;
+    const raw=phase==='halftime'?state.halftime_deadline:state.confirmation_deadline;
+    const deadline=Date.parse(raw||'');
+    const remain=Math.max(0,Math.ceil((deadline-(Date.now()+serverOffsetMs))/1000));
+    $('confirmationClock').textContent=String(remain);
   }
-  function render(){const members=(room&&room.members)||[],self=me(),mine=mySetup(),other=otherSetup();const label=(side,empty)=>{const m=members.find(x=>x.side===side);if(!m)return empty;const away=!m.me&&online&&!online[m.uid]?" (đang vắng)":"";return `${m.coach||"HLV chưa đặt tên"} · ${m.club||"CLB chưa đặt tên"}${m.ready?" ✓":""}${m.me?" (bạn)":""}${away}`};
-    $("roomHost").textContent=label("home",room?"Đang chờ HLV chủ phòng":"HLV chủ phòng");$("roomGuest").textContent=label("away",room?"Đang chờ đối thủ":"Đang chờ");const bothReady=members.length===2&&members.every(m=>m.ready);const phase=room&&room.match&&(room.match.phase||(room.match.state||{}).phase);const confirming=!!(room&&room.match);["onlineProfileCard","onlineRoomCard"].forEach(id=>$(id).classList.toggle("hidden",confirming));["onlineSetupTitle","onlineSetupIntro","onlineSetupActions","onlineSetupSummary"].forEach(id=>$(id).classList.toggle("hidden",confirming));if(confirming){document.querySelectorAll("nav button").forEach(b=>{b.classList.toggle("active",b.dataset.tab==="online")});["squad","tactics","players","online"].forEach(id=>$(id).classList.toggle("hidden",id!=="online"));}
-    $("roomStatus").textContent=!room?"Chưa có phòng":phase==="live"?"Đã chốt chiến thuật":phase==="tactical_confirmation"?"Xác nhận chiến thuật":room.match?"Đã tạo trận":members.length<2?"Đang chờ":bothReady?"Cả hai sẵn sàng":"Đủ 2 HLV";
-    $("roomCodeLabel").textContent=room?"MÃ PHÒNG: "+room.code:"Mã phòng sẽ xuất hiện tại đây";$("createRoom").disabled=$("joinRoom").disabled=busy||!!room;$("toggleReady").disabled=$("leaveRoom").disabled=busy||!room;$("copyRoomCode").disabled=!room;$("toggleReady").textContent=self&&self.ready?"Hủy sẵn sàng":"Sẵn sàng";
-    const locked=!!(self&&self.ready)||!!(room&&room.match);window.fmlOnlineLocked=locked;if(typeof window.syncEditorLock==="function")window.syncEditorLock();$("saveOnlineSetup").disabled=busy||!room||locked;$("startOnlineMatch").disabled=busy||!room||!self||self.side!=="home"||!bothReady||!!(room&&room.match);
-    $("mySetupLabel").textContent=mine?mine.formation:"Chưa lưu";$("mySetupDetail").textContent=mine?Object.keys(mine.lineup||{}).length+" vị trí · đã lưu trên máy chủ":"Chưa có snapshot";$("opponentSetupLabel").textContent=other?other.formation:"Chưa lưu";$("opponentSetupDetail").textContent=other?Object.keys(other.lineup||{}).length+" vị trí · đã đồng bộ":"Đang chờ đối thủ";
-    $("onlineMatchState").textContent=!room||!room.match?"Trận đấu chưa được tạo. Host có thể bắt đầu khi cả hai HLV Ready.":phase==="live"?"Hai chiến thuật đã được chốt. Sẵn sàng chuyển sang Multiplayer Match Engine.":"Host đã bắt đầu. Hai HLV đang có 60 giây xác nhận chiến thuật cuối cùng.";
-    if(!room)setupMsg("Tạo hoặc tham gia phòng để chuẩn bị.");else if(room.match)setupMsg("Phiên xác nhận chiến thuật đang diễn ra; chỉnh sửa trong khu vực xác nhận bên dưới.");else if(self&&self.ready)setupMsg("Đội hình và chiến thuật đang khóa vì đã Ready. Hủy Ready để chỉnh sửa.");else if(mine)setupMsg("Snapshot đã lưu. Bạn có thể chỉnh sửa rồi lưu lại, hoặc bấm Sẵn sàng.");else setupMsg("Chưa lưu thiết lập. Hãy lưu đội hình và chiến thuật trước khi Ready.");renderConfirmation();
+  function renderLiveMatch(){
+    const panel=$('liveMatchPanel'),placeholder=$('liveMatchPlaceholder'),m=room&&room.match;
+    placeholder.classList.add('hidden');
+    if(!m){panel.classList.add('hidden');return}
+    const state=m.state||{},phase=m.phase||state.phase||'created';
+    const visible=['live_first_half','halftime','live_second_half','finished','forfeit'].includes(phase);
+    panel.classList.toggle('hidden',!visible);
+    if(!visible)return;
+    $('liveHomeName').textContent=sideName('home');$('liveAwayName').textContent=sideName('away');
+    $('liveScore').textContent=(state.score_home??0)+' : '+(state.score_away??0);
+    const phaseLabels={live_first_half:'Hiệp 1 đang diễn ra',halftime:'Nghỉ giữa hiệp',live_second_half:'Hiệp 2 đang diễn ra',finished:'Trận đấu kết thúc',forfeit:'Trận đấu kết thúc · xử thua'};
+    $('liveMatchPhase').textContent=phaseLabels[phase]||'Trận đấu';
+    $('liveMatchStatus').textContent=phase==='finished'?'Kết thúc':phase==='forfeit'?'Xử thua':phase==='halftime'?'Nghỉ giữa hiệp':'Trực tiếp';
+    const minute=Number(state.clock_minute||0);
+    $('liveClock').textContent=minute.toString().padStart(2,'0')+"'";
+    const self=me(),disconnectSide=state.disconnect_side,deadline=Date.parse(state[disconnectSide+'_disconnect_deadline']||'');
+    const notice=$('disconnectNotice');
+    if(disconnectSide&&self&&disconnectSide!==self.side&&Number.isFinite(deadline)&&deadline>Date.now()+serverOffsetMs){
+      const left=Math.max(0,Math.ceil((deadline-(Date.now()+serverOffsetMs))/1000));
+      notice.textContent='Đối thủ đang mất kết nối. Còn '+left+' giây để quay lại trước khi bị xử thua.';
+      notice.classList.remove('hidden');
+    }else{notice.classList.add('hidden');notice.textContent=''}
+    const result=$('liveMatchResult');
+    if(phase==='finished'||phase==='forfeit'){
+      const winner=state.winner_side;
+      let message=phase==='forfeit'?(winner===self?.side?'Đối thủ đã mất kết nối quá thời hạn. Bạn thắng!':'Bạn đã mất kết nối quá thời hạn. Bạn bị xử thua.'):
+        winner==='draw'?'Hai đội hòa nhau.':(winner===self?.side?'Bạn giành chiến thắng!':'Đối thủ giành chiến thắng!');
+      result.textContent=message+' Tỷ số cuối cùng: '+(state.score_home??0)+' : '+(state.score_away??0)+'.';
+      result.classList.remove('hidden');
+    }else result.classList.add('hidden');
+    const feed=$('liveEventFeed');feed.innerHTML='';
+    const events=Array.isArray(state.events)?state.events.slice(-18).reverse():[];
+    if(!events.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='Chưa có tình huống đáng chú ý.';feed.appendChild(empty)}
+    events.forEach(ev=>{const item=document.createElement('div');item.className='event-item'+(ev.type==='goal'?' goal':'');const min=document.createElement('span');min.className='event-minute';min.textContent=(ev.minute||0)+"'";const desc=document.createElement('span');desc.textContent=ev.text||'Diễn biến trận đấu';item.append(min,desc);feed.appendChild(item)});
+  }
+  function renderConfirmation(){
+    const box=$('tacticalConfirmation'),m=room&&room.match;
+    if(!m){box.classList.add('hidden');$('liveMatchPlaceholder').classList.add('hidden');$('liveMatchPanel').classList.add('hidden');return}
+    const state=m.state||{},phase=m.phase||state.phase||'created';
+    renderLiveMatch();
+    if(phase!=='tactical_confirmation'&&phase!=='halftime'){box.classList.add('hidden');return}
+    box.classList.remove('hidden');
+    const halftime=phase==='halftime',self=me(),side=self&&self.side;
+    const ready=!!state[side+(halftime?'_half_ready':'_ready')];
+    const deadline=Date.parse((halftime?state.halftime_deadline:state.confirmation_deadline)||'');
+    const remain=Math.max(0,Math.ceil((deadline-(Date.now()+serverOffsetMs))/1000));
+    $('confirmationTitle').textContent=halftime?'Nghỉ giữa hiệp · Điều chỉnh chiến thuật':'Xác nhận chiến thuật cuối cùng';
+    $('confirmationIntro').textContent=halftime?'Hai HLV có tối đa 60 giây để điều chỉnh phương án cho hiệp 2.':'Hai HLV có 60 giây để chốt phương án trước trận.';
+    $('confirmationClock').textContent=String(remain);
+    $('confirmationMessage').textContent=ready?'Bạn đã sẵn sàng. Đang chờ đối thủ hoặc hết giờ.':halftime?'Điều chỉnh chiến thuật hiệp 2 rồi lưu và xác nhận sẵn sàng.':'Chỉnh sửa chiến thuật rồi lưu lựa chọn và sẵn sàng vào trận.';
+    const snap=halftime?(state[side+'_second_half_setup']||state[side+'_final_setup']||{}):(state[side+'_final_setup']||{});
+    const loadKey=m.id+':'+phase+':'+side;
+    if(confirmationLoadedFor!==loadKey){confirmationLoadedFor=loadKey;confirmationFormation=snap.formation||mySetup()?.formation||formation;confirmationRoles={...(snap.roles||{})};confirmationDuties={captain:null,penalty:null,free_kick:null,corner_left:null,corner_right:null,wall:null,...(snap.duties||{})};}
+    $('confirmFormation').value=confirmationFormation;
+    const assigned=confirmationPlayers(),validIds=new Set(assigned.map(x=>String(x.player.id)));
+    Object.keys(confirmationRoles).forEach(id=>{if(!validIds.has(id))delete confirmationRoles[id]});
+    const structureKey=JSON.stringify({match:m.id,side,phase,ready,formation:confirmationFormation,players:assigned.map(x=>[x.player.id,x.player.name,x.slotPos]),duties:Object.keys(dutyLabels)});
+    const controls=$('confirmationRoles');
+    if(controls.dataset.structureKey!==structureKey){
+      controls.dataset.structureKey=structureKey;controls.innerHTML='';
+      assigned.forEach(({player:p,slotPos})=>{const row=document.createElement('div');row.className='role-row';const name=document.createElement('strong');name.textContent=p.name+' · '+slotPos;const sel=document.createElement('select');sel.setAttribute('aria-label','Vai trò của '+p.name);const options=roleCatalog[slotPos]||roleCatalog[p.pos]||['Balanced Role'];options.forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sel.appendChild(o)});if(!options.includes(confirmationRoles[String(p.id)]))confirmationRoles[String(p.id)]=options[0];sel.value=confirmationRoles[String(p.id)];sel.addEventListener('change',()=>{confirmationRoles[String(p.id)]=sel.value});sel.disabled=ready;row.append(name,sel);controls.appendChild(row)});
+      const duties=$('confirmationDuties');duties.innerHTML='';Object.entries(dutyLabels).forEach(([key,label])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.textContent=label;l.style.display='block';l.style.marginBottom='7px';const sel=document.createElement('select');sel.setAttribute('aria-label',label);const none=document.createElement('option');none.value='';none.textContent='Chưa phân công';sel.appendChild(none);assigned.forEach(({player:p})=>{const o=document.createElement('option');o.value=String(p.id);o.textContent=p.name;sel.appendChild(o)});if(confirmationDuties[key]&&!validIds.has(String(confirmationDuties[key])))confirmationDuties[key]=null;sel.value=confirmationDuties[key]||'';sel.addEventListener('change',()=>{confirmationDuties[key]=sel.value||null});sel.disabled=ready;wrap.append(l,sel);duties.appendChild(wrap)});
+    }
+    $('openHalfTactics').classList.toggle('hidden',!halftime);$('openHalfTactics').disabled=ready||remain<=0;$('confirmFormation').disabled=ready||remain<=0;$('saveConfirmation').disabled=ready||remain<=0;
+    $('confirmReady').disabled=remain<=0;$('confirmReady').textContent=ready?'Đã sẵn sàng':halftime?'Sẵn sàng vào hiệp 2':'Sẵn sàng vào trận';
+  }
+  function render(){const members=(room&&room.members)||[],self=me(),mine=mySetup(),other=otherSetup();const label=(side,empty)=>{const m=members.find(x=>x.side===side);if(!m)return empty;const away=!m.me&&online&&!online[m.uid]?' (đang vắng)':'';return `${m.coach||'HLV chưa đặt tên'} · ${m.club||'CLB chưa đặt tên'}${m.ready?' ✓':''}${m.me?' (bạn)':''}${away}`};
+    $('roomHost').textContent=label('home',room?'Đang chờ HLV chủ phòng':'HLV chủ phòng');$('roomGuest').textContent=label('away',room?'Đang chờ đối thủ':'Đang chờ');const bothReady=members.length===2&&members.every(m=>m.ready);const phase=room&&room.match&&(room.match.phase||(room.match.state||{}).phase);const matchExists=!!(room&&room.match);const matchActive=['tactical_confirmation','live_first_half','halftime','live_second_half'].includes(phase);const matchComplete=phase==='finished'||phase==='forfeit';['onlineProfileCard','onlineRulesCard'].forEach(id=>$(id).classList.toggle('hidden',matchExists));$('onlineRoomCard').classList.toggle('hidden',matchActive);['onlineSetupTitle','onlineSetupIntro','onlineSetupActions','onlineSetupSummary'].forEach(id=>$(id).classList.toggle('hidden',matchExists));document.querySelectorAll('nav button').forEach(b=>{b.disabled=matchExists&&b.dataset.tab!=='online';if(matchExists)b.classList.toggle('active',b.dataset.tab==='online')});if(matchExists){['squad','tactics','players','online'].forEach(id=>$(id).classList.toggle('hidden',id!=='online'&&!(id==='tactics'&&phase==='halftime')));}
+    const phaseText={tactical_confirmation:'Xác nhận chiến thuật',live_first_half:'Hiệp 1 đang diễn ra',halftime:'Nghỉ giữa hiệp',live_second_half:'Hiệp 2 đang diễn ra',finished:'Đã kết thúc',forfeit:'Xử thua'};
+    $('roomStatus').textContent=!room?'Chưa có phòng':phaseText[phase]|| (room.match?'Đã tạo trận':members.length<2?'Đang chờ':bothReady?'Cả hai sẵn sàng':'Đủ 2 HLV');
+    $('roomCodeLabel').textContent=room?'MÃ PHÒNG: '+room.code:'Mã phòng sẽ xuất hiện tại đây';$('createRoom').disabled=$('joinRoom').disabled=busy||!!room;$('toggleReady').disabled=busy||!room||matchExists;$('leaveRoom').disabled=busy||!room||matchActive;$('leaveRoom').textContent=matchComplete?'Về sảnh':'Rời phòng';$('copyRoomCode').disabled=!room;$('toggleReady').textContent=self&&self.ready?'Hủy sẵn sàng':'Sẵn sàng';
+    const locked=busy||!!(self&&self.ready)||(matchExists&&phase!=='halftime');window.fmlOnlineLocked=locked;if(typeof window.syncEditorLock==='function')window.syncEditorLock();$('saveOnlineSetup').disabled=busy||!room||locked;$('startOnlineMatch').disabled=busy||!room||!self||self.side!=='home'||!bothReady||!!(room&&room.match);
+    $('mySetupLabel').textContent=mine?mine.formation:'Chưa lưu';$('mySetupDetail').textContent=mine?Object.keys(mine.lineup||{}).length+' vị trí · đã lưu trên máy chủ':'Chưa có snapshot';$('opponentSetupLabel').textContent=other?other.formation:'Chưa lưu';$('opponentSetupDetail').textContent=other?Object.keys(other.lineup||{}).length+' vị trí · đã đồng bộ':'Đang chờ đối thủ';
+    $('onlineMatchState').textContent=!room||!room.match?'Trận đấu chưa được tạo. Host có thể bắt đầu khi cả hai HLV Ready.':phase==='tactical_confirmation'?'Hai HLV có 60 giây để chốt chiến thuật trước trận.':phase==='halftime'?'Nghỉ giữa hiệp: hai HLV có thể thay đổi chiến thuật trong tối đa 60 giây.':phase==='finished'?'Trận đấu đã kết thúc.':phase==='forfeit'?'Trận đấu kết thúc do một HLV mất kết nối quá thời hạn.':'Trận đấu đang diễn ra; đồng hồ và diễn biến do máy chủ đồng bộ.';
+    if(!room)setupMsg('Tạo hoặc tham gia phòng để chuẩn bị.');else if(matchActive)setupMsg('Phiên trận đang diễn ra. Không thể rời trận; chỉ được điều chỉnh chiến thuật trong giờ nghỉ giữa hiệp.');else if(matchComplete)setupMsg('Trận đấu đã kết thúc. Bạn có thể trở về sảnh.');else if(self&&self.ready)setupMsg('Đội hình và chiến thuật đang khóa vì đã Ready. Hủy Ready để chỉnh sửa.');else if(mine)setupMsg('Snapshot đã lưu. Bạn có thể chỉnh sửa rồi lưu lại, hoặc bấm Sẵn sàng.');else setupMsg('Chưa lưu thiết lập. Hãy lưu đội hình và chiến thuật trước khi Ready.');renderConfirmation();
   }
   function drop(){if(channel)client.removeChannel(channel);channel=null;channelRoom=null;online=null} async function listen(id){if(channelRoom===id)return;drop();channelRoom=id;const s=await session();await client.realtime.setAuth();if(channelRoom!==id||!s)return;const ch=client.channel("room:"+id,{config:{private:true,presence:{key:s.user.id}}});channel=ch;ch.on("presence",{event:"sync"},()=>{if(channel!==ch)return;online=ch.presenceState();render()}).on("broadcast",{event:"changed"},()=>refresh()).subscribe(async status=>{if(channel!==ch)return;if(status==="SUBSCRIBED"){setStatus("Đã kết nối");await ch.track({at:Date.now()});refresh()}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){online=null;setStatus("Kênh trực tiếp gián đoạn, vẫn cập nhật định kỳ")}})}
-  function close(text){drop();room=null;window.fmlOnlineLocked=false;render();setStatus("Chưa kết nối phòng");msg(text)} function apply(state){if(state.server_now)serverOffsetMs=Date.parse(state.server_now)-Date.now();room=state;render();const full=state.members.length>1;msg(!full?"Gửi mã phòng cho đối thủ.":state.match?"Phiên trận chung đang diễn ra.":state.members.every(m=>m.ready)?"Cả hai đã sẵn sàng. Host có thể bắt đầu.":"Hai HLV đã vào phòng.");listen(state.room_id).catch(e=>{channelRoom=null;setStatus(friendly(e))})}
+  function close(text){drop();room=null;window.fmlOnlineLocked=false;render();setStatus("Chưa kết nối phòng");msg(text)} function apply(state){if(state.server_now)serverOffsetMs=Date.parse(state.server_now)-Date.now();room=state;render();const full=state.members.length>1,phase=state.match&&(state.match.phase||(state.match.state||{}).phase);msg(!full?"Gửi mã phòng cho đối thủ.":phase==="finished"||phase==="forfeit"?"Trận đấu đã kết thúc.":state.match?"Trận đấu đang diễn ra.":state.members.every(m=>m.ready)?"Cả hai đã sẵn sàng. Host có thể bắt đầu.":"Hai HLV đã vào phòng.");listen(state.room_id).catch(e=>{channelRoom=null;setStatus(friendly(e))})}
   async function refresh(){if(busy)return;const n=++seq;try{if(!await session())return;const s=await rpc("get_my_room");if(n!==seq)return;if(s.ok){apply(s);if(!channel||channel.state==="joined")setStatus("Đã kết nối")}else if(room)close("Phòng đã đóng hoặc bạn không còn trong phòng.")}catch(e){if(n===seq&&room)setStatus("Mất kết nối, đang thử lại…")}}
-  async function act(name,args){if(busy)return;busy=true;seq++;render();msg("Đang xử lý…");try{const s=await rpc(name,args);busy=false;if(name==="leave_room")close("Bạn đã rời phòng.");else if(s.ok)apply(s);else{msg(ERR[s.error]||s.error);render()}}catch(e){busy=false;msg(friendly(e));render()}}
+  async function act(name,args){if(busy)return;busy=true;seq++;render();msg("Đang xử lý…");try{const s=await rpc(name,args);busy=false;if(name==="leave_room"&&s.ok)close("Bạn đã rời phòng.");else if(s.ok)apply(s);else{msg(ERR[s.error]||s.error);render()}}catch(e){busy=false;msg(friendly(e));render()}}
   function setupSnapshot(){const t={};["style","mentality","tempo","press","width","defline","build"].forEach(id=>t[id]=$(id).value);return {p_formation:$("formation").value,p_lineup:currentLineup(),p_tactics:t}}
-  function confirmationSnapshot(){return {formation:confirmationFormation,lineup:confirmationLineup(),tactics:(mySetup()&&mySetup().tactics)||getSavedTactics(),roles:confirmationRoles,duties:confirmationDuties}}
+  function confirmationSnapshot(){return {formation:confirmationFormation,lineup:confirmationLineup(),tactics:getSavedTactics(),roles:confirmationRoles,duties:confirmationDuties}}
   async function saveConfirmation(ready){if(busy)return;busy=true;render();$("confirmationMessage").textContent="Đang lưu chiến thuật lên máy chủ…";try{const s=await rpc("save_match_confirmation",{p_setup:confirmationSnapshot()});if(!s.ok)throw new Error(ERR[s.error]||s.error);if(ready){const r=await rpc("confirm_match_ready",{p_ready:true});if(!r.ok)throw new Error(ERR[r.error]||r.error);busy=false;apply(r)}else{busy=false;apply(s);$("confirmationMessage").textContent="Đã lưu chiến thuật cuối cùng."}}catch(e){busy=false;$("confirmationMessage").textContent=friendly(e);render()}}
   $("createRoom").onclick=()=>act("create_room",profile());$("joinRoom").onclick=()=>{const code=$("joinCode").value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số.");return}act("join_room",{p_code:code,...profile()})};
   $("toggleReady").onclick=async()=>{const self=me();if(!self||busy)return;if(self.ready){act("set_match_ready",{p_ready:false});return}const snapshot=setupSnapshot();busy=true;seq++;render();window.fmlOnlineLocked=true;if(typeof window.syncEditorLock==="function")window.syncEditorLock();msg("Đang lưu snapshot và xác nhận Ready…");try{let s=await rpc("save_match_setup",snapshot);if(!s.ok)throw new Error(ERR[s.error]||s.error);s=await rpc("set_match_ready",{p_ready:true});busy=false;if(s.ok)apply(s);else throw new Error(ERR[s.error]||s.error)}catch(e){busy=false;window.fmlOnlineLocked=false;msg(friendly(e));render()}};
   $("saveOnlineSetup").onclick=()=>{if(!room||window.fmlOnlineLocked)return;act("save_match_setup",setupSnapshot())};$("startOnlineMatch").onclick=()=>act("start_match",{});$("leaveRoom").onclick=()=>act("leave_room",{});
-  $("confirmFormation").onchange=()=>{confirmationFormation=$("confirmFormation").value;renderConfirmation()};$("saveConfirmation").onclick=()=>saveConfirmation(false);$("confirmReady").onclick=()=>{const state=room&&room.match&&room.match.state;const side=me()&&me().side;if(state&&state[side+"_ready"]){act("confirm_match_ready",{p_ready:false})}else saveConfirmation(true)};
+  $("openHalfTactics").onclick=()=>{$("tactics").scrollIntoView({behavior:"smooth",block:"start"})};$("confirmFormation").onchange=()=>{confirmationFormation=$("confirmFormation").value;renderConfirmation()};$("saveConfirmation").onclick=()=>saveConfirmation(false);$("confirmReady").onclick=()=>{const state=room&&room.match&&room.match.state;const side=me()&&me().side;const halftime=state&&state.phase==="halftime";const readyKey=side+(halftime?"_half_ready":"_ready");if(state&&state[readyKey]){act("confirm_match_ready",{p_ready:false})}else saveConfirmation(true)};
   $("copyRoomCode").onclick=()=>{if(!room)return;const show=()=>msg("Mã phòng: "+room.code);if(navigator.clipboard)navigator.clipboard.writeText(room.code).then(()=>msg("Đã sao chép mã phòng "+room.code)).catch(show);else show()};
-  setInterval(()=>{if(!document.hidden)refresh()},2000);setInterval(()=>{if(room&&room.match)renderConfirmation()},250);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});window.addEventListener("online",refresh);render();refresh();
+  setInterval(()=>{if(!document.hidden)refresh()},2000);
+  setInterval(()=>{updateConfirmationClock();if(room&&room.match)renderLiveMatch()},1000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});window.addEventListener("online",refresh);render();refresh();
 
 })();
 </script>
