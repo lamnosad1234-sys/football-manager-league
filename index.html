@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#101820">
-<title>FML 0.4.4 | Match Results & Statistics</title>
+<title>FML 0.5.1 | Online Lobby</title>
 <style>
 :root{--bg:#0b1219;--panel:#14212b;--panel2:#1b2c38;--line:#2b414f;--text:#edf4f7;--muted:#9db0bb;--green:#35c879;--gold:#e8bd61;--red:#f07878}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -37,12 +37,13 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 </style>
 </head>
 <body>
-<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.4.4</span></div></header>
+<header><div class="headrow"><div><div class="brand">FOOTBALL MANAGER LEAGUE</div><h1>Quản lý đội bóng</h1></div><span class="version">BẢN 0.5.1</span></div></header>
 <nav>
 <button class="active" data-tab="squad">Đội hình</button>
 <button data-tab="tactics">Chiến thuật</button>
 <button data-tab="players">Danh sách cầu thủ</button>
 <button data-tab="match">Trận đấu</button>
+<button data-tab="online">Phòng online</button>
 </nav>
 <main>
 <section id="squad">
@@ -75,7 +76,7 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
 <section id="match" class="hidden">
 <div class="card">
 <h2>Trung tâm trận đấu</h2>
-<div class="notice">FML 0.4.4 · Mô phỏng chiến thuật ngoại tuyến, sân 2D và lưu kết quả. Đối thủ hiện là đội mẫu, chưa phải phòng đấu trực tuyến.</div>
+<div class="notice">FML 0.5.1 · Match Engine hiện vẫn mô phỏng ngoại tuyến. Phòng online được thử nghiệm riêng ở tab Phòng online.</div>
 <div class="grid2" style="margin-top:12px">
 <div class="field"><label for="homeName">Đội của bạn</label><input id="homeName" value="Đội của tôi" maxlength="24" style="width:100%"></div>
 <div class="field"><label for="awayName">Đối thủ mẫu</label><input id="awayName" value="Đội khách" maxlength="24" style="width:100%"></div>
@@ -95,6 +96,50 @@ main{padding:14px 12px 40px;max-width:850px;margin:auto}.card{background:var(--p
  <div id="matchHistory"><div class="history-empty">Chưa có trận đấu nào được lưu.</div></div>
 </div>
 </section>
+
+<section id="online" class="hidden">
+<div class="card">
+  <h2>Kết nối máy chủ FML</h2>
+  <div class="notice">FML 0.5.1 dùng Supabase Realtime để tạo phòng và đồng bộ trạng thái phòng giữa hai điện thoại. Đây là hệ thống phòng chờ, chưa phải trận đấu online.</div>
+  <div class="field"><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co" autocapitalize="off" style="width:100%"></div>
+  <div class="field"><label for="sbKey">Supabase anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_... hoặc anon key" autocapitalize="off" style="width:100%"></div>
+  <div class="row"><button class="primary" id="saveSupabase">Lưu cấu hình</button><span id="connectionState" class="muted">Chưa kết nối</span></div>
+  <p class="muted">Chỉ dùng anon/publishable key. Tuyệt đối không nhập service_role key.</p>
+</div>
+<div class="card">
+  <h2>Thông tin HLV</h2>
+  <div class="field"><label for="coachName">Tên HLV</label><input id="coachName" maxlength="22" placeholder="Nhập tên HLV" style="width:100%"></div>
+  <div class="field"><label for="clubName">Tên CLB</label><input id="clubName" maxlength="24" placeholder="Nhập tên CLB" style="width:100%"></div>
+  <div class="grid2">
+    <button class="primary" id="createRoom">Tạo phòng</button>
+    <div><input id="joinCode" maxlength="6" placeholder="MÃ PHÒNG" autocapitalize="characters" style="width:100%;text-transform:uppercase"><button class="secondary" id="joinRoom" style="width:100%;margin-top:7px">Tham gia phòng</button></div>
+  </div>
+</div>
+<div class="card">
+  <div class="row"><h2>Phòng đấu</h2><span id="roomStatus" class="version">Chưa có phòng</span></div>
+  <div class="scoreboard" style="margin-top:8px">
+    <div class="teamname" id="roomHost">HLV chủ phòng</div><div class="score" style="font-size:20px">VS</div><div class="teamname" id="roomGuest">Đang chờ</div>
+    <div class="matchstate" id="roomCodeLabel">Mã phòng sẽ xuất hiện tại đây</div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="secondary" id="copyRoomCode">Sao chép mã</button>
+    <button class="secondary" id="toggleReady" disabled>Sẵn sàng</button>
+    <button class="danger" id="leaveRoom" disabled>Rời phòng</button>
+  </div>
+  <p class="muted" id="roomMessage" aria-live="polite">Hãy lưu cấu hình Supabase trước, sau đó tạo phòng hoặc nhập mã phòng.</p>
+</div>
+<div class="card">
+  <h2>Phạm vi bản 0.5.1</h2>
+  <ul class="muted" style="padding-left:20px;margin-bottom:0">
+    <li>Tạo phòng bằng mã 6 ký tự.</li>
+    <li>Người thứ hai tham gia bằng mã phòng.</li>
+    <li>Hiển thị hai HLV, CLB và trạng thái sẵn sàng theo thời gian thực.</li>
+    <li>Phòng hoạt động khi người tạo vẫn đang kết nối.</li>
+    <li>Chưa đồng bộ đội hình, chiến thuật hoặc diễn biến trận đấu.</li>
+  </ul>
+</div>
+</section>
+
 </main>
 <script>
 const players=[
@@ -285,5 +330,119 @@ const originalRenderMatchResult=renderMatchResult;
 renderMatchResult=function(r){originalRenderMatchResult(r);prepareVisual(r)};
 
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+  const $ = id => document.getElementById(id);
+  const cfg = JSON.parse(localStorage.getItem("fmlSupabaseConfig") || "null");
+  const savedProfile = JSON.parse(localStorage.getItem("fmlCoachProfile") || "null");
+  if(cfg){ $("sbUrl").value=cfg.url||""; $("sbKey").value=cfg.key||""; }
+  if(savedProfile){ $("coachName").value=savedProfile.coach||""; $("clubName").value=savedProfile.club||""; }
+
+  let client=null, channel=null, roomCode=null, myRole=null, myId=localStorage.getItem("fmlPlayerId");
+  if(!myId){ myId=(crypto.randomUUID?crypto.randomUUID():("p"+Date.now()+Math.random().toString(36).slice(2))); localStorage.setItem("fmlPlayerId",myId); }
+  let ready=false, peerList={};
+
+  function msg(s){ $("roomMessage").textContent=s; }
+  function profile(){
+    const p={coach:$("coachName").value.trim()||"HLV chưa đặt tên",club:$("clubName").value.trim()||"CLB chưa đặt tên"};
+    localStorage.setItem("fmlCoachProfile",JSON.stringify(p)); return p;
+  }
+  function setStatus(s){ $("connectionState").textContent=s; }
+  function updateButtons(active){
+    $("toggleReady").disabled=!active;
+    $("leaveRoom").disabled=!active;
+    $("copyRoomCode").disabled=!roomCode;
+  }
+  function renderPeers(){
+    const list=Object.values(peerList);
+    const host=list.find(p=>p.role==="host");
+    const guest=list.find(p=>p.role==="guest");
+    $("roomHost").textContent=host?`${host.coach} · ${host.club}${host.ready?" ✓":""}`:"Đang chờ HLV chủ phòng";
+    $("roomGuest").textContent=guest?`${guest.coach} · ${guest.club}${guest.ready?" ✓":""}`:"Đang chờ đối thủ";
+    $("roomStatus").textContent=list.length>=2?"Đủ 2 HLV":"Đang chờ";
+    $("roomCodeLabel").textContent=roomCode?`MÃ PHÒNG: ${roomCode}`:"Mã phòng sẽ xuất hiện tại đây";
+    if(list.length>=2) msg("Hai HLV đã vào phòng. Khi cả hai sẵn sàng, bước tiếp theo sẽ là đồng bộ đội hình.");
+  }
+  function refreshPresence(){
+    if(!channel) return;
+    const state=channel.presenceState(); peerList={};
+    Object.values(state).forEach(arr=>(arr||[]).forEach(p=>{if(p.playerId)peerList[p.playerId]=p;}));
+    renderPeers();
+  }
+  async function connect(){
+    const url=$("sbUrl").value.trim(), key=$("sbKey").value.trim();
+    if(!url||!key) throw new Error("Bạn cần nhập Project URL và anon/publishable key.");
+    if(!window.supabase||!window.supabase.createClient) throw new Error("Không tải được thư viện kết nối. Hãy kiểm tra mạng rồi tải lại trang.");
+    if(!client || client.supabaseUrl!==url){ if(channel){await client.removeChannel(channel);channel=null;} client=window.supabase.createClient(url,key); }
+    localStorage.setItem("fmlSupabaseConfig",JSON.stringify({url,key}));
+    setStatus("Đã lưu cấu hình"); return client;
+  }
+  async function exitRoom(){
+    if(channel&&client){await client.removeChannel(channel);}
+    channel=null;roomCode=null;myRole=null;ready=false;peerList={};
+    $("roomStatus").textContent="Chưa có phòng";$("roomHost").textContent="HLV chủ phòng";$("roomGuest").textContent="Đang chờ";
+    $("roomCodeLabel").textContent="Mã phòng sẽ xuất hiện tại đây";$("toggleReady").textContent="Sẵn sàng";
+    updateButtons(false);msg("Bạn đã rời phòng.");
+  }
+  async function openRoom(code,role){
+    await connect();
+    if(channel) await exitRoom();
+    roomCode=code;myRole=role;ready=false;
+    channel=client.channel("fml-room-"+code,{config:{presence:{key:myId},broadcast:{self:false}}});
+    channel.on("presence",{event:"sync"},refreshPresence);
+    channel.on("broadcast",{event:"lobby_update"},({payload})=>{
+      if(payload&&payload.playerId!==myId) msg(`${payload.coach||"Đối thủ"} đã cập nhật trạng thái phòng.`);
+    });
+    channel.subscribe(async status=>{
+      if(status==="SUBSCRIBED"){
+        const p=profile();
+        await channel.track({playerId:myId,role:myRole,coach:p.coach,club:p.club,ready:false,joinedAt:Date.now()});
+        $("roomStatus").textContent="Đã kết nối";
+        $("roomCodeLabel").textContent="MÃ PHÒNG: "+roomCode;
+        updateButtons(true);refreshPresence();
+        msg(role==="host"?"Đã tạo phòng. Gửi mã cho đối thủ.":"Đã tham gia phòng. Đang đồng bộ danh sách HLV.");
+      }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+        setStatus("Mất kết nối");msg("Kết nối phòng gặp lỗi hoặc bị ngắt. Hãy thử tải lại và tham gia lại bằng mã phòng.");
+      }
+    });
+  }
+  $("saveSupabase").addEventListener("click",async()=>{
+    try{await connect();setStatus("Đã lưu cấu hình");msg("Cấu hình đã lưu trên thiết bị này. Bạn có thể tạo hoặc tham gia phòng.");}
+    catch(e){setStatus("Chưa kết nối");msg(e.message);}
+  });
+  $("createRoom").addEventListener("click",async()=>{
+    try{
+      const code=Math.random().toString(36).slice(2,8).toUpperCase();
+      await openRoom(code,"host");
+    }catch(e){msg(e.message);}
+  });
+  $("joinRoom").addEventListener("click",async()=>{
+    const code=$("joinCode").value.trim().toUpperCase();
+    if(!/^[A-Z0-9]{6}$/.test(code)){msg("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số.");return;}
+    try{await openRoom(code,"guest");}catch(e){msg(e.message);}
+  });
+  $("toggleReady").addEventListener("click",async()=>{
+    if(!channel)return;
+    ready=!ready;const p=profile();
+    try{
+      await channel.track({playerId:myId,role:myRole,coach:p.coach,club:p.club,ready,joinedAt:Date.now()});
+      $("toggleReady").textContent=ready?"Hủy sẵn sàng":"Sẵn sàng";
+      await channel.send({type:"broadcast",event:"lobby_update",payload:{playerId:myId,coach:p.coach,ready}});
+      refreshPresence();
+    }catch(e){msg("Không cập nhật được trạng thái: "+e.message);}
+  });
+  $("leaveRoom").addEventListener("click",exitRoom);
+  $("copyRoomCode").addEventListener("click",()=>{
+    if(!roomCode)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(roomCode).then(()=>msg("Đã sao chép mã phòng "+roomCode)).catch(()=>msg("Mã phòng: "+roomCode));}
+    else msg("Mã phòng: "+roomCode);
+  });
+  window.addEventListener("beforeunload",()=>{if(channel&&client)client.removeChannel(channel);});
+  updateButtons(false);
+})();
+</script>
+
 </body>
 </html>
