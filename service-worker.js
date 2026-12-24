@@ -1,5 +1,5 @@
-const CACHE_NAME = "fml-1.0.7.2-shell";
-const LEGACY_FML_CACHES = ["fml-1.0.7.1-shell"];
+const CACHE_NAME = "fml-1.0.8.0-shell";
+const LEGACY_FML_CACHES = ["fml-1.0.7.1-shell", "fml-1.0.7.2-shell"];
 const CORE = [
   "./",
   "./index.html",
